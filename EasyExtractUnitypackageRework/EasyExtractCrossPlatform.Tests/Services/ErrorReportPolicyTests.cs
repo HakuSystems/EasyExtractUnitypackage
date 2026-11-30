@@ -6,6 +6,7 @@ namespace EasyExtractCrossPlatform.Tests.Services;
 public sealed class ErrorReportPolicyTests
 {
     [Theory]
+    [InlineData(19)] // ERROR_WRITE_PROTECT
     [InlineData(21)] // ERROR_NOT_READY
     [InlineData(23)] // ERROR_CRC
     [InlineData(55)] // ERROR_DEV_NOT_EXIST

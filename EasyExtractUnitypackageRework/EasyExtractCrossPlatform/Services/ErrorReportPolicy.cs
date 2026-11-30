@@ -13,6 +13,7 @@ public static class ErrorReportPolicy
 {
     private const int MaxInspectionDepth = 10;
 
+    private const int ErrorWriteProtect = unchecked((int)0x80070013);
     private const int ErrorNotReady = unchecked((int)0x80070015);
     private const int ErrorCrc = unchecked((int)0x80070017);
     private const int ErrorDevNotExist = unchecked((int)0x80070037);
@@ -55,13 +56,14 @@ public static class ErrorReportPolicy
                || FatalCrashHandler.IsMissingDisplay(exception);
     }
 
-    // The drive was unplugged, went to sleep or is failing. Nothing the app can fix, and the
-    // user already sees the system message on the extraction that hit it.
+    // The drive was unplugged, went to sleep, is failing or is write-protected (SD card lock
+    // switch, read-only USB stick). Nothing the app can fix, and the user already sees the
+    // system message on the extraction that hit it.
     private static bool IsStorageDeviceFailure(Exception exception)
     {
         return exception is IOException
         {
-            HResult: ErrorNotReady or ErrorCrc or ErrorDevNotExist or ErrorNoSuchDevice or ErrorFileInvalid
+            HResult: ErrorWriteProtect or ErrorNotReady or ErrorCrc or ErrorDevNotExist or ErrorNoSuchDevice or ErrorFileInvalid
             or ErrorIoDevice or ErrorDeviceNotConnected
         };
     }
