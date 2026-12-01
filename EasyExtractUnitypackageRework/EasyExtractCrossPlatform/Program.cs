@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Runtime.CompilerServices;
+using System.Text;
 using Velopack;
 
 namespace EasyExtractCrossPlatform;
@@ -11,6 +12,23 @@ internal class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Main itself must not touch Velopack or Avalonia types: the runtime resolves them when it
+        // compiles a method, and a missing Velopack.dll or Avalonia.Controls.dll would then kill
+        // the process before this try block exists.
+        try
+        {
+            Run(args);
+        }
+        catch (Exception exception)
+        {
+            FatalCrashHandler.Handle(exception, "Fatal exception escaped the application lifetime.");
+            Environment.Exit(1);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Run(string[] args)
+    {
         VelopackApp.Build().Run();
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         LoggingService.Initialize();
@@ -22,16 +40,8 @@ internal class Program
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
-        try
-        {
-            BuildAvaloniaApp()
-                .StartWithClassicDesktopLifetime(args);
-        }
-        catch (Exception exception)
-        {
-            FatalCrashHandler.Handle(exception, "Fatal exception escaped the application lifetime.");
-            Environment.Exit(1);
-        }
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
