@@ -37,6 +37,10 @@ internal class Program
         var argsSummary = args.Length == 0 ? "<none>" : string.Join(' ', args);
         LoggingService.LogMode($"Startup mode={launchMode} | args={argsSummary}");
 
+        // After Velopack, so its install and uninstall hooks still run on a Windows that is too old.
+        if (!PlatformRequirements.EnsureSupported())
+            Environment.Exit(1);
+
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 

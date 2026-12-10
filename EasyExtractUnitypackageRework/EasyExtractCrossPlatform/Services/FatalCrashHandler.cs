@@ -56,7 +56,7 @@ internal static class FatalCrashHandler
 
         // The blocking dialog doubles as a grace period for the webhook dispatch. Without a
         // dialog (non-Windows or dialog failure) wait briefly so the report can leave.
-        if (damage is not null && TryOfferDownloadPage(message))
+        if (damage is not null && TryOfferLink(message, "Open the download page now?", DownloadPageUrl))
             return;
 
         if (TryShowNativeErrorDialog(message))
@@ -192,7 +192,7 @@ internal static class FatalCrashHandler
     }
 
     // Returns true once the user has seen the dialog, whatever they answered.
-    private static bool TryOfferDownloadPage(string message)
+    internal static bool TryOfferLink(string message, string question, string url)
     {
         if (!OperatingSystem.IsWindows())
             return false;
@@ -200,8 +200,8 @@ internal static class FatalCrashHandler
         int answer;
         try
         {
-            answer = MessageBoxW(IntPtr.Zero, message + Environment.NewLine + Environment.NewLine +
-                                              "Open the download page now?", "EasyExtract", QuestionBoxFlags);
+            answer = MessageBoxW(IntPtr.Zero, message + Environment.NewLine + Environment.NewLine + question,
+                "EasyExtract", QuestionBoxFlags);
         }
         catch
         {
@@ -214,7 +214,7 @@ internal static class FatalCrashHandler
         if (answer == IdYes)
             try
             {
-                Process.Start(new ProcessStartInfo(DownloadPageUrl) { UseShellExecute = true })?.Dispose();
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
             }
             catch
             {

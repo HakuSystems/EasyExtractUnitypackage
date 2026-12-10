@@ -5,6 +5,9 @@ These instructions assume you downloaded the latest release from the
 
 ## Windows
 
+Requires Windows 10 or newer (64-bit). On Windows 7, 8 and 8.1 the app cannot start; use the
+[web version](https://easyextract.net/extract) there.
+
 ### Setup (recommended)
 
 1. Download `EasyExtractCrossPlatform-win-Setup.exe`.
