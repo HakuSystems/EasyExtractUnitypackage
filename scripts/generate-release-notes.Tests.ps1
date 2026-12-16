@@ -123,7 +123,7 @@ Implement token-based authorization for synchronization services.
         $content | Should Match 'Introduce security measures for UnityPackage extraction\.'
         $content | Should Match 'refactor\(logging\): change error logs to warnings for invalid package data'
         $content | Should Match 'chore\(project\): bump version to 1\.1\.0'
-        $content | Should Match '### 📥 Installation Guides'
+        $content | Should Match '### Installation Guides'
         $content | Should Match '\*\*Full Changelog\*\*: https://github.com/HakuSystems/EasyExtractUnitypackage/compare/V1.0.0\.\.\.V1.1.0'
     }
 

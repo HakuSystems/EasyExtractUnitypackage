@@ -193,8 +193,7 @@ function Get-ChangelogUrl {
 }
 
 function Get-InstallationHeading {
-    $emoji = [System.Text.Encoding]::UTF8.GetString([byte[]] @(0xF0, 0x9F, 0x93, 0xA5))
-    return "### $emoji Installation Guides"
+    return "### Installation Guides"
 }
 
 function ConvertTo-XmlSafeContent {
