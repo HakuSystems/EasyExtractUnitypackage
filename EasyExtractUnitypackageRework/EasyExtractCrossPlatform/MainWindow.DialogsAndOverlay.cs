@@ -10,7 +10,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var window = new SettingsWindow();
+        var window = new SettingsWindow(_settings);
         window.SettingsSaved += OnSettingsWindowSaved;
         window.Closed += OnSettingsWindowClosed;
 

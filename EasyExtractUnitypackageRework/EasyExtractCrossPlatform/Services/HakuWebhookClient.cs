@@ -152,14 +152,7 @@ public sealed class HakuWebhookClient
 
     private static string? ResolveDeviceIdFromSettings()
     {
-        try
-        {
-            return AppSettingsService.Load().DeviceId;
-        }
-        catch
-        {
-            return null;
-        }
+        return AppSettingsService.KnownDeviceId;
     }
 }
 

@@ -22,14 +22,28 @@ public partial class SettingsWindow : Window
     private DateTime _lastSliderCueAt = DateTime.MinValue;
     private bool _suppressAutoSave;
 
-    public SettingsWindow()
+    public SettingsWindow() : this(SettingsViewModel.CreateFromStorage())
+    {
+    }
+
+    /// <summary>
+    ///     Edits the caller's live settings. The window stays open next to the main window, which
+    ///     keeps saving history, statistics and the queue; a copy loaded from disk at open time
+    ///     would overwrite all of that with its first auto-save.
+    /// </summary>
+    public SettingsWindow(AppSettings liveSettings)
+        : this(new SettingsViewModel(liveSettings, AppSettingsService.LastError?.Message))
+    {
+    }
+
+    private SettingsWindow(SettingsViewModel viewModel)
     {
         InitializeComponent();
         LinuxUiHelper.ApplyWindowTweaks(this);
         _responsiveLayoutSubscription = ResponsiveWindowHelper.Enable(this, 1000, 1500);
         _windowPlacementTracker = WindowPlacementService.Attach(this, nameof(SettingsWindow));
 
-        _viewModel = SettingsViewModel.CreateFromStorage();
+        _viewModel = viewModel;
         DataContext = _viewModel;
 
         _defaultOutputPathBox = this.FindControl<TextBox>("DefaultOutputPathBox");

@@ -49,6 +49,35 @@ public sealed class AppSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void Load_KeepsACopyOfAnUnreadableFileBeforeFallingBackToDefaults()
+    {
+        const string broken = "{ \"TotalExtracted\": 42, \"History\": [ ";
+        File.WriteAllText(_settingsFilePath, broken);
+
+        var settings = AppSettingsService.Load();
+
+        Assert.NotNull(AppSettingsService.LastError);
+        Assert.Equal(0, settings.TotalExtracted);
+        var backup = Assert.Single(Directory.GetFiles(_settingsDirectory, "settings.json.unreadable-*.bak"));
+        Assert.Equal(broken, File.ReadAllText(backup));
+    }
+
+    [Fact]
+    public void LoadAndSave_PublishTheDeviceIdWithoutAnotherFileRead()
+    {
+        var saved = AppSettingsService.CreateDefault();
+        saved.DeviceId = "device-from-save";
+        AppSettingsService.Save(saved);
+        Assert.Equal("device-from-save", AppSettingsService.KnownDeviceId);
+
+        AppSettingsService.ResetForTests();
+        AppSettingsService.ConfigureForTests(_settingsDirectory, _settingsFilePath);
+        AppSettingsService.Load();
+
+        Assert.Equal("device-from-save", AppSettingsService.KnownDeviceId);
+    }
+
+    [Fact]
     public void DeserializeForTests_ObjectValueInFilePath_DoesNotFallbackToDefaults()
     {
         const string json = """

@@ -59,6 +59,13 @@ public static class AppSettingsService
 
     public static Exception? LastError { get; private set; }
 
+    /// <summary>
+    ///     Device id of the settings last loaded or saved. The webhook client reads this instead of
+    ///     calling Load: with an unreadable settings file, Load logs an error, the error goes to the
+    ///     webhook, the webhook called Load again, and so on without end.
+    /// </summary>
+    public static string? KnownDeviceId { get; private set; }
+
     public static AppSettings Load()
     {
         LastError = null;
@@ -113,6 +120,7 @@ public static class AppSettingsService
         catch (Exception ex)
         {
             LastError = ex;
+            PreserveUnreadableSettingsFile(settingsFilePath);
             LoggingService.LogError("Failed to load settings. Falling back to defaults.", ex);
             resolvedSettings = CreateDefault();
             source = "fallback";
@@ -129,6 +137,7 @@ public static class AppSettingsService
             {
                 resolvedSettings.ExtractionLimits =
                     UnityPackageExtractionLimits.Normalize(resolvedSettings.ExtractionLimits);
+                KnownDeviceId = resolvedSettings.DeviceId;
                 LoggingService.ApplySettingsSnapshot(resolvedSettings, "load");
             }
         }
@@ -136,11 +145,31 @@ public static class AppSettingsService
         return resolvedSettings!;
     }
 
+    // The defaults that replace an unreadable file are saved over it at the next save, which
+    // would take the whole history and statistics with it. Keep a copy the user can restore.
+    private static void PreserveUnreadableSettingsFile(string settingsFilePath)
+    {
+        try
+        {
+            if (!File.Exists(settingsFilePath))
+                return;
+
+            var backupPath = $"{settingsFilePath}.unreadable-{DateTime.Now:yyyyMMdd-HHmmss}.bak";
+            File.Copy(settingsFilePath, backupPath, false);
+            LoggingService.LogWarning($"Kept a copy of the unreadable settings file at '{backupPath}'.");
+        }
+        catch (Exception copyEx)
+        {
+            LoggingService.LogWarning("Could not keep a copy of the unreadable settings file.", copyEx);
+        }
+    }
+
     public static void Save(AppSettings settings)
     {
         settings.AppTitle = AppSettings.DefaultAppTitle;
         settings.ExtractionLimits = UnityPackageExtractionLimits.Normalize(settings.ExtractionLimits);
         NormalizeExtractedPackageModels(settings);
+        KnownDeviceId = settings.DeviceId;
         var stopwatch = Stopwatch.StartNew();
         var success = false;
         var settingsFilePath = SettingsFilePath;
@@ -262,6 +291,7 @@ public static class AppSettingsService
         }
 
         LastError = null;
+        KnownDeviceId = null;
     }
 
     private static T ExecuteWithRetry<T>(Func<T> action, string operation, string settingsFilePath)
