@@ -281,7 +281,7 @@ public partial class MainWindow : Window
         SetVersionText();
         QueueDiscordPresenceUpdate("Dashboard");
         InitializeStartupExtractionTargets();
-        _ = CheckForUpdatesSilentlyAsync();
+        StartAutomaticUpdate();
     }
 
     public EverythingSearchViewModel? SearchViewModel { get; }

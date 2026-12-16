@@ -38,6 +38,7 @@ public interface IVelopackUpdateService
 
     Task DownloadUpdatesAsync(UpdateInfo update, Action<int> progress);
     void ApplyUpdates(UpdateInfo update);
+    Task<UpdateInfo?> DownloadUpdateInBackgroundAsync();
 }
 
 internal interface IVelopackUpdateManager
@@ -138,6 +139,32 @@ public class VelopackUpdateService : IVelopackUpdateService
         {
             LoggingService.LogError("Failed to download updates", ex);
             throw;
+        }
+    }
+
+    // Downloads only. VelopackApp applies a downloaded update on the next start (SetAutoApplyOnStartup is on by
+    // default), so the running session is never interrupted. WaitExitThenApplyUpdates is no option here: the
+    // updater kills the app if it hasn't exited within 60 seconds.
+    public async Task<UpdateInfo?> DownloadUpdateInBackgroundAsync()
+    {
+        var check = await CheckForUpdatesAsync(UpdateCheckMode.SilentBackground);
+        if (check is not { State: UpdateCheckState.UpdateAvailable, UpdateInfo: { } update })
+            return null;
+
+        try
+        {
+            if (!TryCreateUpdateManager(false, out var mgr) || mgr is null || !mgr.IsInstalled)
+                return null;
+
+            await mgr.DownloadUpdatesAsync(update, _ => { });
+            LoggingService.LogInformation(
+                $"Downloaded update {update.TargetFullRelease.Version} in the background; it installs on the next start.");
+            return update;
+        }
+        catch (Exception ex)
+        {
+            LoggingService.LogWarning("Background update download failed.", ex);
+            return null;
         }
     }
 

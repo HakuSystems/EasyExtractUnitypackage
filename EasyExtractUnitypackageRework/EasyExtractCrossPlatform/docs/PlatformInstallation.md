@@ -63,5 +63,6 @@ Requires Windows 10 or newer (64-bit). On Windows 7, 8 and 8.1 the app cannot st
   `--dpi-awareness=unaware` on Windows.
 * **Updater fails to download:** Confirm you're online and that firewalls allow outbound HTTPS to GitHub.
 
-Need more help? Open an issue on the GitHub repo with logs from `%AppData%\EasyExtractCrossPlatform\logs`
-(Windows) or `~/.config/EasyExtractCrossPlatform/logs` (Linux/macOS).
+Need more help? Open an issue on the GitHub repo with logs from `%AppData%\EasyExtract\logs` (Windows),
+`$XDG_STATE_HOME/EasyExtract/logs` or else `~/.local/share/EasyExtract/logs` (Linux). On any system,
+**Open Log Folder** in Settings opens the right folder.

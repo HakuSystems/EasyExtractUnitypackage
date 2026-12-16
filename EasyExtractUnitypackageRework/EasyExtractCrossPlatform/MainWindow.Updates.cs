@@ -2,27 +2,39 @@ namespace EasyExtractCrossPlatform;
 
 public partial class MainWindow : Window
 {
-    private async Task CheckForUpdatesSilentlyAsync()
+    private void StartAutomaticUpdate()
+    {
+        if (_settings.Update?.AutoUpdate == false)
+        {
+            LoggingService.LogInformation("Auto update is off; skipping the update check at startup.");
+            return;
+        }
+
+        _ = DownloadUpdateInBackgroundAsync();
+    }
+
+    private async Task DownloadUpdateInBackgroundAsync()
     {
         try
         {
-            var updateCheck = await _velopackUpdateService.CheckForUpdatesAsync(UpdateCheckMode.SilentBackground);
-            if (updateCheck is { State: UpdateCheckState.UpdateAvailable, UpdateInfo: { } updateInfo })
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    SetVersionStatusMessage($"Update available: {updateInfo.TargetFullRelease.Version}",
-                        TimeSpan.FromSeconds(10));
-                    ShowDropStatusMessage(
-                        "Update available",
-                        $"Version {updateInfo.TargetFullRelease.Version} is ready to download.",
-                        TimeSpan.FromSeconds(8),
-                        UiSoundEffect.Subtle);
-                });
+            var updateInfo = await _velopackUpdateService.DownloadUpdateInBackgroundAsync();
+            if (updateInfo is null)
+                return;
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                SetVersionStatusMessage($"Update {updateInfo.TargetFullRelease.Version} ready",
+                    TimeSpan.FromSeconds(10));
+                ShowDropStatusMessage(
+                    "Update downloaded",
+                    $"Version {updateInfo.TargetFullRelease.Version} installs the next time you start EasyExtract.",
+                    TimeSpan.FromSeconds(8),
+                    UiSoundEffect.Subtle);
+            });
         }
         catch (Exception ex)
         {
-            // Silent fail for startup check
-            LoggingService.LogWarning("Silent update check failed", ex);
+            LoggingService.LogWarning("Automatic update failed", ex);
         }
     }
 

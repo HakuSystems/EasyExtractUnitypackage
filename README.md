@@ -55,7 +55,7 @@ Whether you are a developer checking assets or a power user managing a massive l
 The Desktop app is built for speed and safety on **.NET 10** and **Avalonia**.
 
 ### Smart Extraction Workflow
-* **Auto-Updates:** Integrated **Velopack** keeps the app up to date (can be switched off in Settings).
+* **Auto-Updates:** Integrated **Velopack** downloads new versions in the background and installs them the next time you start the app. Switch off **Auto update** in Settings to update only when you click **Check for updates**.
 * **Batch & Queue:** Queue as many packages as you like via drag & drop, the file picker, search results, or the command line (`--extract <files>`).
 * **Live Progress:** The dashboard shows the current package and asset, assets extracted, elapsed time, and what is next in the queue.
 * **Selective Extraction:** Open a package in the preview, tick only the assets you need, and extract just those. Single assets can be exported directly.

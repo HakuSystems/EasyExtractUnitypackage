@@ -342,6 +342,7 @@
 
                         <ToggleSwitch x:Name="AutoUpdateToggle"
                                       Content="{loc:Loc SettingsWindow_AutoUpdateToggle}"
+                                      ToolTip.Tip="{loc:Loc SettingsWindow_AutoUpdateTooltip}"
                                       IsChecked="{Binding Settings.Update.AutoUpdate}" />
 
                         <StackPanel Spacing="8">

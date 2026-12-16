@@ -36,6 +36,87 @@ public sealed class VelopackUpdateServiceTests
         await Assert.ThrowsAsync<HttpRequestException>(() => service.CheckForUpdatesAsync());
     }
 
+    [Fact]
+    public async Task DownloadUpdateInBackgroundAsync_UpdateAvailable_DownloadsWithoutApplying()
+    {
+        var update = CreateUpdate();
+        UpdateInfo? downloaded = null;
+        var applied = false;
+        var service = new VelopackUpdateService(_ => new FakeUpdateManager
+        {
+            IsInstalled = true,
+            CheckForUpdatesAsyncImpl = () => Task.FromResult<UpdateInfo?>(update),
+            DownloadUpdatesAsyncImpl = (info, _) =>
+            {
+                downloaded = info;
+                return Task.CompletedTask;
+            },
+            ApplyUpdatesAndRestartImpl = _ => applied = true
+        });
+
+        var result = await service.DownloadUpdateInBackgroundAsync();
+
+        Assert.Same(update, result);
+        Assert.Same(update, downloaded);
+        Assert.False(applied);
+    }
+
+    [Fact]
+    public async Task DownloadUpdateInBackgroundAsync_UpToDate_DownloadsNothing()
+    {
+        var downloadCalled = false;
+        var service = new VelopackUpdateService(_ => new FakeUpdateManager
+        {
+            IsInstalled = true,
+            CheckForUpdatesAsyncImpl = () => Task.FromResult<UpdateInfo?>(null),
+            DownloadUpdatesAsyncImpl = (_, _) =>
+            {
+                downloadCalled = true;
+                return Task.CompletedTask;
+            }
+        });
+
+        Assert.Null(await service.DownloadUpdateInBackgroundAsync());
+        Assert.False(downloadCalled);
+    }
+
+    [Fact]
+    public async Task DownloadUpdateInBackgroundAsync_NotInstalled_DownloadsNothing()
+    {
+        var downloadCalled = false;
+        var service = new VelopackUpdateService(_ => new FakeUpdateManager
+        {
+            IsInstalled = false,
+            CheckForUpdatesAsyncImpl = () => Task.FromResult<UpdateInfo?>(CreateUpdate()),
+            DownloadUpdatesAsyncImpl = (_, _) =>
+            {
+                downloadCalled = true;
+                return Task.CompletedTask;
+            }
+        });
+
+        Assert.Null(await service.DownloadUpdateInBackgroundAsync());
+        Assert.False(downloadCalled);
+    }
+
+    [Fact]
+    public async Task DownloadUpdateInBackgroundAsync_DownloadFails_ReturnsNullInsteadOfThrowing()
+    {
+        var service = new VelopackUpdateService(_ => new FakeUpdateManager
+        {
+            IsInstalled = true,
+            CheckForUpdatesAsyncImpl = () => Task.FromResult<UpdateInfo?>(CreateUpdate()),
+            DownloadUpdatesAsyncImpl = (_, _) => throw new HttpRequestException("connection reset")
+        });
+
+        Assert.Null(await service.DownloadUpdateInBackgroundAsync());
+    }
+
+    private static UpdateInfo CreateUpdate()
+    {
+        return new UpdateInfo(new VelopackAsset(), false, null!, []);
+    }
+
     private sealed class FakeUpdateManager : IVelopackUpdateManager
     {
         public Func<Task<UpdateInfo?>>? CheckForUpdatesAsyncImpl { get; init; }

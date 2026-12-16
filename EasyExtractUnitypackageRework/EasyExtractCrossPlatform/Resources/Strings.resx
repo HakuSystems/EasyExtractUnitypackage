@@ -167,6 +167,9 @@
     <data name="SettingsWindow_AutoUpdateToggle" xml:space="preserve">
     <value>Auto update</value>
   </data>
+    <data name="SettingsWindow_AutoUpdateTooltip" xml:space="preserve">
+    <value>Checks GitHub for a new version when EasyExtract starts, downloads it in the background and installs it the next time you start the app. When off, EasyExtract only looks for updates when you click Check for updates.</value>
+  </data>
     <data name="SettingsWindow_BackgroundTitle" xml:space="preserve">
     <value>Custom background image</value>
   </data>
