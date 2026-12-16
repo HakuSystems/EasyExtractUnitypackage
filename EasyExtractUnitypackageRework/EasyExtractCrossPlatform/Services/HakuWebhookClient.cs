@@ -84,16 +84,6 @@ public sealed class HakuWebhookClient
         return SendAsync(payload, cancellationToken);
     }
 
-    public Task SendRawAsync(WebhookRequest payload, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(payload);
-        if (string.IsNullOrWhiteSpace(payload.Application))
-            payload.Application = _appName;
-
-        payload.Os ??= TryGetOsDescription();
-        return SendAsync(payload, cancellationToken);
-    }
-
     private WebhookRequest CreateBasePayload(string message, string? version, bool isError)
     {
         return new WebhookRequest

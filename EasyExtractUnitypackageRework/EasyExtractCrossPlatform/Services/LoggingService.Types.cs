@@ -94,19 +94,6 @@ public static partial class LoggingService
         }
     }
 
-    private sealed class NoopDisposable : IDisposable
-    {
-        public static readonly NoopDisposable Instance = new();
-
-        private NoopDisposable()
-        {
-        }
-
-        public void Dispose()
-        {
-        }
-    }
-
     private sealed class TimestampedTraceListener : TextWriterTraceListener
     {
         private readonly object _writeLock = new();

@@ -4,8 +4,6 @@ public partial class MainWindow : Window
 {
     private const string UnityPackageExtension = ".unitypackage";
     private const string UnknownVersionLabel = "Version unknown";
-    private const double CompactWidthBreakpoint = 1200;
-    private const double CozyWidthBreakpoint = 1600;
 
     private static readonly HttpClient BackgroundHttpClient = new();
     private static readonly TimeSpan DashboardOpenDebounceWindow = TimeSpan.FromMilliseconds(1200);
@@ -19,6 +17,8 @@ public partial class MainWindow : Window
     private readonly Grid? _dropZoneHostGrid;
     private readonly TextBlock? _dropZonePrimaryTextBlock;
     private readonly TextBlock? _dropZoneSecondaryTextBlock;
+    // Never read, but resolving the service is what subscribes it to LoggingService.ErrorLogged,
+    // so removing this field silently turns off the error dialogs.
     private readonly IErrorDialogService _errorDialogService;
     private readonly EverythingSearchView? _everythingSearchView;
     private readonly Border? _extractionDashboard;

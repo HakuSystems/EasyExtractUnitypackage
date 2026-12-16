@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Avalonia.Threading;
 
 namespace EasyExtractCrossPlatform.Services;
 

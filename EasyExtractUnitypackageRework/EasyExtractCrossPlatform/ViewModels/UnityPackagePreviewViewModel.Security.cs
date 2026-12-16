@@ -5,8 +5,6 @@ public sealed partial class UnityPackagePreviewViewModel
     private string? _securityErrorText;
     private bool _securityScanFailed;
     private bool _securityScanInProgress;
-    private MaliciousCodeScanResult? _securityScanResult;
-    private Task? _securityScanTask;
     private string? _securityStatusText = "Security scan pending...";
 
     public ObservableCollection<SecurityThreatDisplay> SecurityThreats { get; } = new();
@@ -120,7 +118,6 @@ public sealed partial class UnityPackagePreviewViewModel
 
     private void ApplySecurityScanResult(MaliciousCodeScanResult? result)
     {
-        _securityScanResult = result;
         SecurityThreats.Clear();
 
         if (result?.Threats is { Count: > 0 })

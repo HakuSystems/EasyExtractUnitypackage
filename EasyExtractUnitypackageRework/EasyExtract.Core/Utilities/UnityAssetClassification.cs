@@ -292,32 +292,6 @@ public static class UnityAssetClassification
                cat == "Audio";
     }
 
-    public static bool IsScriptExtension(string? extension)
-    {
-        return !string.IsNullOrWhiteSpace(extension) && ExtensionToCategory.TryGetValue(extension, out var cat) &&
-               cat == "Script";
-    }
-
-    public static bool IsAnimationExtension(string? extension)
-    {
-        return !string.IsNullOrWhiteSpace(extension) && ExtensionToCategory.TryGetValue(extension, out var cat) &&
-               cat == "Animation";
-    }
-
-    public static bool IsShaderExtension(string? extension)
-    {
-        return !string.IsNullOrWhiteSpace(extension) && ExtensionToCategory.TryGetValue(extension, out var cat) &&
-               cat == "Shader";
-    }
-
-    public static bool IsMaterialExtension(string? extension)
-    {
-        return !string.IsNullOrWhiteSpace(extension) && ExtensionToCategory.TryGetValue(extension, out var cat) &&
-               cat == "Material";
-    }
-
-    // Kept internal/private helpers if needed, but since they weren't public in original mostly, we just ensure public ones are safe.
-
     private static bool IsLikelyFolder(string? relativePath, long assetSizeBytes, bool hasAssetData)
     {
         if (hasAssetData || assetSizeBytes > 0)

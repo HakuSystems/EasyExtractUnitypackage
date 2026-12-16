@@ -1,3 +1,5 @@
+using EasyExtract.Core;
+
 namespace EasyExtractCrossPlatform.Utilities;
 
 internal static class DeferredTextBoxShortcutHandler
@@ -89,12 +91,4 @@ internal static class DeferredTextBoxShortcutHandler
         }
     }
 
-    private sealed class NoopDisposable : IDisposable
-    {
-        internal static readonly NoopDisposable Instance = new();
-
-        public void Dispose()
-        {
-        }
-    }
 }

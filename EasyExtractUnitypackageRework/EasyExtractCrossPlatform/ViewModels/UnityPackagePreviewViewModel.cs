@@ -53,8 +53,7 @@ public sealed partial class UnityPackagePreviewViewModel : INotifyPropertyChange
         ClearCommand = new RelayCommand(() => SearchText = string.Empty, () => IsSearchActive);
         InitializeSelectionCommands();
 
-        if (_securityScanProvider is not null)
-            _securityScanTask = RunSecurityScanAsync();
+        _ = RunSecurityScanAsync();
     }
 
     public void Dispose()

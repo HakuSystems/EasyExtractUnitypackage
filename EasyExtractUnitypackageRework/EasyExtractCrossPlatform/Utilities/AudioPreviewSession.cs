@@ -67,8 +67,6 @@ public sealed class AudioPreviewSession : IDisposable
 
     public TimeSpan TotalTime => _reader?.TotalTime ?? TimeSpan.Zero;
 
-    public static IReadOnlyCollection<string> KnownExtensions => KnownAudioExtensions;
-
     public void Dispose()
     {
         if (_waveOut is not null)
@@ -120,7 +118,6 @@ public sealed class AudioPreviewSession : IDisposable
 
             ownsTempFile = true;
             buffer = null;
-            hasFile = true;
         }
 
         var session = new AudioPreviewSession(buffer, normalizedExtension, effectiveFilePath, ownsTempFile);

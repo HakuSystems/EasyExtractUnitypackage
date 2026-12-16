@@ -29,7 +29,6 @@ global using Avalonia.Threading;
 global using System.Collections.ObjectModel;
 global using System.Collections.Specialized;
 global using System.Globalization;
-global using System.Windows.Input;
 global using CommunityToolkit.Mvvm.ComponentModel;
 global using CommunityToolkit.Mvvm.Input;
 global using Avalonia.Data.Converters;

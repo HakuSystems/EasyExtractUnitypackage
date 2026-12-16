@@ -45,11 +45,11 @@ public static partial class ContextMenuIntegrationService
         try
         {
             var xdgDataHome = GetXdgDataHome(homeDirectory);
-            var iconReference = EnsureLinuxIconInstalled(homeDirectory, xdgDataHome);
-            RegisterLinuxDesktopEntry(homeDirectory, xdgDataHome, executablePath, iconReference);
-            RegisterLinuxFileManagerAction(homeDirectory, xdgDataHome, executablePath, iconReference);
-            RegisterLinuxNemoAction(homeDirectory, xdgDataHome, executablePath, iconReference);
-            RegisterLinuxMimeType(homeDirectory, xdgDataHome);
+            var iconReference = EnsureLinuxIconInstalled(xdgDataHome);
+            RegisterLinuxDesktopEntry(xdgDataHome, executablePath, iconReference);
+            RegisterLinuxFileManagerAction(xdgDataHome, executablePath, iconReference);
+            RegisterLinuxNemoAction(xdgDataHome, executablePath, iconReference);
+            RegisterLinuxMimeType(xdgDataHome);
             RefreshLinuxCaches(xdgDataHome);
             LoggingService.LogInformation("Linux context menu integration registered successfully.");
         }
@@ -59,8 +59,7 @@ public static partial class ContextMenuIntegrationService
         }
     }
 
-    private static void RegisterLinuxDesktopEntry(string homeDirectory, string xdgDataHome, string executablePath,
-        string iconReference)
+    private static void RegisterLinuxDesktopEntry(string xdgDataHome, string executablePath, string iconReference)
     {
         var applicationsDirectory = Path.Combine(xdgDataHome, "applications");
         Directory.CreateDirectory(applicationsDirectory);
@@ -85,7 +84,7 @@ public static partial class ContextMenuIntegrationService
             UnixFileMode.OtherRead);
     }
 
-    private static void RegisterLinuxFileManagerAction(string homeDirectory, string xdgDataHome, string executablePath,
+    private static void RegisterLinuxFileManagerAction(string xdgDataHome, string executablePath,
         string iconReference)
     {
         var actionsDirectory = Path.Combine(xdgDataHome, "file-manager", "actions");
@@ -111,8 +110,7 @@ public static partial class ContextMenuIntegrationService
             UnixFileMode.OtherRead);
     }
 
-    private static void RegisterLinuxNemoAction(string homeDirectory, string xdgDataHome, string executablePath,
-        string iconReference)
+    private static void RegisterLinuxNemoAction(string xdgDataHome, string executablePath, string iconReference)
     {
         var nemoDirectory = Path.Combine(xdgDataHome, "nemo", "actions");
         Directory.CreateDirectory(nemoDirectory);
@@ -136,7 +134,7 @@ public static partial class ContextMenuIntegrationService
             UnixFileMode.OtherRead);
     }
 
-    private static void RegisterLinuxMimeType(string homeDirectory, string xdgDataHome)
+    private static void RegisterLinuxMimeType(string xdgDataHome)
     {
         var mimePackagesDirectory = Path.Combine(xdgDataHome, "mime", "packages");
         Directory.CreateDirectory(mimePackagesDirectory);
@@ -174,7 +172,7 @@ public static partial class ContextMenuIntegrationService
         return Path.Combine(homeDirectory, ".local", "share");
     }
 
-    private static string EnsureLinuxIconInstalled(string homeDirectory, string xdgDataHome)
+    private static string EnsureLinuxIconInstalled(string xdgDataHome)
     {
         try
         {

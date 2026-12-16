@@ -1,7 +1,6 @@
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Security.Cryptography;
-using EasyExtract.Core;
 using EasyExtract.Core.Models;
 using EasyExtract.Core.Utilities;
 

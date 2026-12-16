@@ -1,4 +1,3 @@
-using EasyExtract.Core.Models;
 using EasyExtract.Core.Services;
 
 namespace EasyExtractCrossPlatform.Services;

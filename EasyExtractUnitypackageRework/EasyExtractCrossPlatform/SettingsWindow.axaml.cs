@@ -6,7 +6,6 @@ public partial class SettingsWindow : Window
 {
     private readonly NumericUpDown? _assetCountNumeric;
     private readonly NumericUpDown? _assetLimitNumeric;
-    private readonly Slider? _backgroundOpacitySlider;
     private readonly TextBox? _backgroundPathBox;
     private readonly TextBox? _defaultOutputPathBox;
     private readonly TextBox? _defaultTempPathBox;
@@ -39,7 +38,6 @@ public partial class SettingsWindow : Window
         _themeComboBox = this.FindControl<ComboBox>("ThemeComboBox");
         _statusTextBlock = this.FindControl<TextBlock>("StatusTextBlock");
         _soundVolumeSlider = this.FindControl<Slider>("SoundVolumeSlider");
-        _backgroundOpacitySlider = this.FindControl<Slider>("BackgroundOpacitySlider");
         _assetLimitNumeric = this.FindControl<NumericUpDown>("AssetLimitNumeric");
         _packageLimitNumeric = this.FindControl<NumericUpDown>("PackageLimitNumeric");
         _assetCountNumeric = this.FindControl<NumericUpDown>("AssetCountNumeric");

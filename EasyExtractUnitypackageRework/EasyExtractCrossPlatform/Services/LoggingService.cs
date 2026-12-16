@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Text;
+using EasyExtract.Core;
 
 namespace EasyExtractCrossPlatform.Services;
 

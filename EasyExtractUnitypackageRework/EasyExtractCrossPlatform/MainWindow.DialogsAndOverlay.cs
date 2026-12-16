@@ -238,7 +238,7 @@ public partial class MainWindow : Window
         UiSoundService.Instance.Play(UiSoundEffect.Subtle);
         QueueDiscordPresenceUpdate(
             ResolveOverlayPresenceState(view),
-            ResolveOverlayPresenceDetail(view));
+            "Exploring EasyExtract");
     }
 
     private async Task CloseOverlayAsync(Control? requestingView = null)
@@ -254,15 +254,9 @@ public partial class MainWindow : Window
 
         await RunOverlayAnimationAsync(false);
 
-        DetachOverlayHandlers(_activeOverlayContent);
-
         _overlayContent.Content = null;
         _activeOverlayContent = null;
         RestorePresenceAfterOverlay();
-    }
-
-    private void DetachOverlayHandlers(Control control)
-    {
     }
 
     private async Task RunOverlayAnimationAsync(bool showing)

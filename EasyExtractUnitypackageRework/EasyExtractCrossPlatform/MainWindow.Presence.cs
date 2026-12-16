@@ -53,11 +53,6 @@ public partial class MainWindow : Window
         return view.GetType().Name;
     }
 
-    private static string ResolveOverlayPresenceDetail(Control view)
-    {
-        return "Exploring EasyExtract";
-    }
-
     private int GetActiveQueueCount()
     {
         if (_queueItems.Count == 0)

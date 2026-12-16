@@ -103,8 +103,4 @@ public partial class MainWindow : Window
         if (_settings.SyncHistoryToWebDashboard)
             _ = _hakuSyncService.SyncActivityAsync(_settings.DeviceId, historyEntry);
     }
-
-    private void WebDashboardClick(object? sender, RoutedEventArgs e)
-    {
-    }
 }

@@ -500,11 +500,6 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
         return filtered.Trim();
     }
 
-    private static bool IsAudioExtension(string? extension)
-    {
-        return UnityAssetClassification.IsAudioExtension(extension);
-    }
-
     private static bool IsPreviewExtractionCandidate(string? extension)
     {
         return UnityAssetClassification.IsAudioExtension(extension) ||

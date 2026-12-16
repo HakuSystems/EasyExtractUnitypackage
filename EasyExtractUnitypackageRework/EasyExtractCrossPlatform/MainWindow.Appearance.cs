@@ -247,51 +247,6 @@ public partial class MainWindow : Window
         return string.IsNullOrWhiteSpace(assemblyVersion) ? null : assemblyVersion.Trim();
     }
 
-
-    private static bool TryParseVersion(string? value, [NotNullWhen(true)] out Version? result)
-    {
-        result = null;
-        if (string.IsNullOrWhiteSpace(value))
-            return false;
-
-        var normalized = value.Trim();
-
-        if (normalized.StartsWith("version", StringComparison.OrdinalIgnoreCase))
-            normalized = normalized[7..].Trim();
-
-        if (normalized.StartsWith("v", StringComparison.OrdinalIgnoreCase))
-            normalized = normalized[1..].Trim();
-
-        var separatorIndex = normalized.IndexOfAny(new[]
-        {
-            ' ', '-', '+', '_'
-        });
-        if (separatorIndex > 0)
-            normalized = normalized[..separatorIndex].Trim();
-
-        var length = 0;
-        while (length < normalized.Length)
-        {
-            var c = normalized[length];
-            if (c >= '0' && c <= '9' || c == '.')
-            {
-                length++;
-                continue;
-            }
-
-            break;
-        }
-
-        if (length <= 0)
-            return false;
-
-        normalized = normalized[..length].Trim('.');
-        if (string.IsNullOrWhiteSpace(normalized))
-            return false;
-
-        return Version.TryParse(normalized, out result);
-    }
-
     private IBrush ResolveDefaultBackgroundBrush()
     {
         if (Application.Current?.Resources.TryGetValue("EasyWindowBackgroundBrush", out var resource) == true &&

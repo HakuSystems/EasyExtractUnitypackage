@@ -28,9 +28,6 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
         return characters;
     }
 
-    private static readonly PathSegmentNormalization[] EmptySegmentNormalizations =
-        Array.Empty<PathSegmentNormalization>();
-
     private readonly IEasyExtractLogger _logger;
 
     public UnityPackageExtractionService(IEasyExtractLogger logger)
