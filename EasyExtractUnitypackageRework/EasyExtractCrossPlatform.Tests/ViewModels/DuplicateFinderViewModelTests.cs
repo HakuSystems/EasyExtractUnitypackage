@@ -115,7 +115,7 @@ public sealed class DuplicateFinderViewModelTests
     }
 
     [Fact]
-    public void EmptyStateStaysHiddenWhileAScanIsRunning()
+    public async Task EmptyStateStaysHiddenWhileAScanIsRunning()
     {
         var gate = new TaskCompletionSource<DuplicateScanReport>();
         var scanner = new StubScanner
@@ -131,7 +131,7 @@ public sealed class DuplicateFinderViewModelTests
         Assert.False(viewModel.ShowEmptyState);
 
         gate.SetResult(DuplicateScanReport.Empty);
-        scan.GetAwaiter().GetResult();
+        await scan;
 
         Assert.False(viewModel.IsScanning);
         Assert.True(viewModel.ShowEmptyState);
