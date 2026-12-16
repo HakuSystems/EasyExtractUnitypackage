@@ -128,6 +128,7 @@ public sealed class EverythingSearchViewModel : INotifyPropertyChanged, IDisposa
 
             _statusMessage = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowStatusMessage));
         }
     }
 

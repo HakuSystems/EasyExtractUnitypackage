@@ -337,7 +337,10 @@ internal sealed class LinuxSearchService : IEverythingSearchService
             return (results, excluded);
         }
 
+        // Reaching the limit kills the backend, and a killed process never exits with 0.
+        var stoppedAtLimit = results.Count >= maxResults;
         if (process.ExitCode != 0 &&
+            !stoppedAtLimit &&
             !cancellationToken.IsCancellationRequested &&
             !noMatchExit)
         {

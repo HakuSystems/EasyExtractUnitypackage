@@ -175,6 +175,37 @@ public sealed class DuplicateLibraryScannerTests : IDisposable
         Assert.Empty(CreateScanner().FindPackages(Path.Combine(_root, "nope")));
     }
 
+    /// <summary>
+    ///     Cancelling a long scan used to skip the cache write, so every package fingerprinted
+    ///     before the cancel was hashed again on the next run.
+    /// </summary>
+    [Fact]
+    public async Task ScanAsync_KeepsTheCacheOfACancelledScan()
+    {
+        await new UnityPackageBuilder().WithAsset("Assets/A.txt", "a").WriteAsync(_library, "a.unitypackage");
+        await new UnityPackageBuilder().WithAsset("Assets/B.txt", "b").WriteAsync(_library, "b.unitypackage");
+        using var cts = new CancellationTokenSource();
+        var cancelAfterFirst = new CallbackProgress<DuplicateScanProgress>(update =>
+        {
+            if (update.PackagesCompleted == 1)
+                cts.Cancel();
+        });
+
+        var scanner = CreateScanner();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            scanner.ScanAsync(scanner.FindPackages(_library), cancelAfterFirst, cts.Token));
+
+        Assert.True(File.Exists(_cachePath));
+    }
+
+    private sealed class CallbackProgress<T>(Action<T> onReport) : IProgress<T>
+    {
+        public void Report(T value)
+        {
+            onReport(value);
+        }
+    }
+
     private DuplicateLibraryScanner CreateScanner()
     {
         return new DuplicateLibraryScanner(new DuplicateAssetScanner(new RecordingLogger()), _cachePath);

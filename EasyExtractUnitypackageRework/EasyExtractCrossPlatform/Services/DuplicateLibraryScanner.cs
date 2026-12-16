@@ -47,25 +47,31 @@ public sealed class DuplicateLibraryScanner : IDuplicateLibraryScanner
 
         LoggingService.LogInformation($"Duplicate scan started over {targets.Count} package(s).");
 
-        foreach (var packagePath in targets)
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var packagePath in targets)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
 
-            progress?.Report(new DuplicateScanProgress(completed, targets.Count, Path.GetFileName(packagePath)));
+                progress?.Report(new DuplicateScanProgress(completed, targets.Count, Path.GetFileName(packagePath)));
 
-            results.Add(await FingerprintAsync(packagePath, cache, changed => cacheChanged |= changed,
-                cancellationToken).ConfigureAwait(false));
+                results.Add(await FingerprintAsync(packagePath, cache, changed => cacheChanged |= changed,
+                    cancellationToken).ConfigureAwait(false));
 
-            completed++;
+                completed++;
+            }
+        }
+        finally
+        {
+            // Also after a cancel: the fingerprints computed so far would otherwise be hashed again.
+            if (cacheChanged)
+            {
+                cache.PruneMissing();
+                cache.Save(_cachePathOverride);
+            }
         }
 
         progress?.Report(new DuplicateScanProgress(completed, targets.Count, string.Empty));
-
-        if (cacheChanged)
-        {
-            cache.PruneMissing();
-            cache.Save(_cachePathOverride);
-        }
 
         var report = DuplicateAssetScanner.BuildReport(results);
         LoggingService.LogInformation(

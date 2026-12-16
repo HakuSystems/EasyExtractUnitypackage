@@ -16,11 +16,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            var path = _settings.DefaultOutputPath;
-            if (string.IsNullOrWhiteSpace(path))
-                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                    "EasyExtractUnitypackage", "Extracted");
-
+            // Same folder the extraction writes to; this used to fall back to Documents instead.
+            var path = ResolveOutputBaseDirectory();
             if (!Directory.Exists(path)) Directory.CreateDirectory(path);
 
             Process.Start(new ProcessStartInfo
@@ -31,7 +28,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to open output folder: {ex}");
+            LoggingService.LogWarning("Failed to open the output folder.", ex);
             ShowDropStatusMessage(
                 "Error opening folder",
                 "Could not open the output folder.",

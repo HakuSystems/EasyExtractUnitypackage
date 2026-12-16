@@ -56,6 +56,31 @@ public sealed class EverythingSearchViewModelTests
         });
     }
 
+    /// <summary>
+    ///     The view binds IsVisible to ShowStatusMessage, which only follows StatusMessage when it
+    ///     raises its own change notification. Without it "Showing N results" never appeared.
+    /// </summary>
+    [Fact]
+    public Task CompletedSearch_RaisesShowStatusMessage()
+    {
+        return HeadlessUi.RunAsync(async () =>
+        {
+            var service = new GatedSearchService();
+            using var viewModel = new EverythingSearchViewModel(service);
+            var raised = new List<string?>();
+            viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+            viewModel.SearchQuery = "only";
+            var run = viewModel.SearchCommand.ExecuteAsync(null);
+            await service.WaitForNextTokenAsync().ConfigureAwait(true);
+            service.ReleaseAll();
+            await run.ConfigureAwait(true);
+
+            Assert.True(viewModel.ShowStatusMessage);
+            Assert.Contains(nameof(EverythingSearchViewModel.ShowStatusMessage), raised);
+        });
+    }
+
     private sealed class GatedSearchService : IEverythingSearchService
     {
         private readonly List<TaskCompletionSource> _gates = [];

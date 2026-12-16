@@ -71,7 +71,16 @@ public sealed class ErrorDialogService : IErrorDialogService
                 next = _pending.Dequeue();
             }
 
-            await ShowDialogAsync(next.Value);
+            try
+            {
+                await ShowDialogAsync(next.Value);
+            }
+            catch (Exception ex)
+            {
+                // A warning, not an error: an error would queue yet another dialog. Without the
+                // catch, _processing stayed true and every later dialog was dropped silently.
+                LoggingService.LogWarning("Could not show the error dialog.", ex);
+            }
         }
     }
 

@@ -149,7 +149,9 @@ internal sealed class SpotlightSearchService : IEverythingSearchService
         process.WaitForExit();
         var errorOutput = SearchUtilities.CollectStandardError(errorDrain);
 
-        if (process.ExitCode != 0 && !cancellationToken.IsCancellationRequested)
+        // Reaching the limit kills mdfind, and a killed process never exits with 0.
+        var stoppedAtLimit = results.Count >= maxResults;
+        if (process.ExitCode != 0 && !stoppedAtLimit && !cancellationToken.IsCancellationRequested)
         {
             var message = $"mdfind exited with code {process.ExitCode}: {errorOutput}";
             LoggingService.LogError($"Spotlight command failed. {message}");
@@ -166,7 +168,8 @@ internal sealed class SpotlightSearchService : IEverythingSearchService
     {
         return query
             .Replace(@"\", @"\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal);
+            .Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("'", "\\'", StringComparison.Ordinal);
     }
 
     private static void TryTerminate(Process process)

@@ -10,8 +10,9 @@ public partial class MainWindow : Window
         string outputDirectory)
     {
         OnExtractionOverviewPackageCompleted(result);
-        UpdateExtractionStatistics(packagePath, result);
+        // History first: the statistics update ends with the only save of this step.
         UpdateHistoryAfterExtraction(packagePath, result, duration, outputDirectory);
+        UpdateExtractionStatistics(packagePath, result);
 
         if (queueEntry is not null)
         {
@@ -166,6 +167,14 @@ public partial class MainWindow : Window
     }
 
 
+    private string ResolveOutputBaseDirectory()
+    {
+        var baseOutput = _settings.DefaultOutputPath;
+        return string.IsNullOrWhiteSpace(baseOutput)
+            ? Path.Combine(AppSettingsService.SettingsDirectory, "Extracted")
+            : baseOutput;
+    }
+
     /// <summary>
     ///     Resolves the target path without creating it. The extraction service creates it as its
     ///     first step and removes it again if the run leaves it empty, and creating it here would
@@ -174,10 +183,7 @@ public partial class MainWindow : Window
     /// </summary>
     private string ResolveOutputDirectory(string packagePath)
     {
-        var baseOutput = _settings.DefaultOutputPath;
-        if (string.IsNullOrWhiteSpace(baseOutput))
-            baseOutput = Path.Combine(AppSettingsService.SettingsDirectory, "Extracted");
-
+        var baseOutput = ResolveOutputBaseDirectory();
         var folderName = Path.GetFileNameWithoutExtension(packagePath);
         if (string.IsNullOrWhiteSpace(folderName))
             folderName = "ExtractedPackage";
