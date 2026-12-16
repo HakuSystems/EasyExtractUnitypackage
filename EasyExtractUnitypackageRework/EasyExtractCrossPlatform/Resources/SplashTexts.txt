@@ -1,0 +1,49 @@
+# One line is picked at random on every start and shown under the title.
+# One text per line. Empty lines and lines starting with # are ignored.
+No Unity Editor was harmed in this extraction.
+Now with 100% less import progress bar.
+Your avatar is in here somewhere.
+Drag, drop, done.
+Faster than waiting for the Unity Hub to load.
+A .unitypackage is just a tarball in a trench coat.
+Fun fact: a .unitypackage is a gzipped tar archive.
+Fun fact: every asset in a package lives in a folder named after its GUID.
+Fun fact: before Avalonia, EasyExtract was a Windows only WPF app.
+Fun fact: the first commit of this app is from 2021.
+GUIDs everywhere, and we found them all.
+owo what's this? A unitypackage?
+uwu
+EasyExtractUwUnitypackage says hi.
+UwU mode lives in the settings. You know you want it.
+Packages in, assets out.
+Small app, big packages.
+Batch extraction, because one package is never enough.
+Somewhere a 4 GB package is waiting for you.
+Your next avatar is one drop away.
+Lost a package? The search finds it anywhere on your drive.
+Tip: EasyExtract sits in the right click menu of every .unitypackage.
+Trust, but scan. The malware check lives in the settings.
+Previewing FBX files without asking Unity for permission.
+Powered by Avalonia and stubbornness.
+Runs on Windows, macOS and Linux.
+Not on your own PC? easyextract.net works in the browser.
+Join the Discord, we have cookies.
+Bug reports welcome. Compliments too.
+Shoutout to everyone who ever reported a bug.
+Made with love. Bugs included free of charge.
+If it compiles, ship it.
+0 errors, 0 warnings, 1 vibe.
+Built at 3 AM, tested at 4 AM.
+Unpacking happiness, one asset at a time.
+It's not hoarding if it's sorted into folders.
+Your Downloads folder called. It wants its space back.
+A unitypackage a day keeps the editor away.
+Some say the queue is still extracting to this day.
+Remember to back up your projects. Seriously.
+Have you tried turning it off and on again?
+Did you drink water today?
+Stretch your back. The extraction can wait.
+Hello there, creator.
+Have a nice day ^^
+Still free. Still no ads.
+Extracting vibes since 2021.

@@ -279,6 +279,7 @@ public partial class MainWindow : Window
 
         LoadSettings();
         SetVersionText();
+        ShowRandomSplashText();
         QueueDiscordPresenceUpdate("Dashboard");
         InitializeStartupExtractionTargets();
         StartAutomaticUpdate();

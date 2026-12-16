@@ -188,6 +188,12 @@
                                        Classes="subtle"
                                        HorizontalAlignment="Left"
                                        MaxWidth="480" />
+                            <TextBlock x:Name="SplashTextBlock"
+                                       IsVisible="False"
+                                       FontStyle="Italic"
+                                       Foreground="{DynamicResource EasyAccentBrush}"
+                                       HorizontalAlignment="Left"
+                                       MaxWidth="480" />
                             <StackPanel Orientation="Horizontal"
                                         Spacing="12"
                                         Classes="hero-action-row action-row">

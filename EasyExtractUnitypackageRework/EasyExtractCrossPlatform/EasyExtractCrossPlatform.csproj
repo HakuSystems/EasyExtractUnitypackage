@@ -49,6 +49,10 @@
         <AvaloniaResource Include="Assets\**" />
     </ItemGroup>
     <ItemGroup>
+        <EmbeddedResource Include="Resources\SplashTexts.txt"
+                          LogicalName="EasyExtractCrossPlatform.Resources.SplashTexts.txt" />
+    </ItemGroup>
+    <ItemGroup>
         <None Remove="ThirdParty\EverythingSdk\Everything64.dll" />
     </ItemGroup>
     <!-- Everything is Windows only, so the SDK DLL has no business in the Linux and macOS

@@ -2,6 +2,17 @@ namespace EasyExtractCrossPlatform;
 
 public partial class MainWindow : Window
 {
+    private void ShowRandomSplashText()
+    {
+        var splashTextBlock = this.FindControl<TextBlock>("SplashTextBlock");
+        if (splashTextBlock is null)
+            return;
+
+        var line = SplashTextProvider.GetRandom();
+        splashTextBlock.Text = line;
+        splashTextBlock.IsVisible = !string.IsNullOrWhiteSpace(line);
+    }
+
     private void InitializeStartupExtractionTargets()
     {
         if (_startupArguments.Length == 0)
