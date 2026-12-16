@@ -49,6 +49,41 @@ public sealed class UnityPackagePreviewImageBoundsTests
         });
     }
 
+    /// <summary>
+    ///     Formats Skia cannot read (TGA, PSD) go through StbImageSharp, which allocated the whole
+    ///     decoded image before the pixel limit was checked. A header is enough to claim any size.
+    /// </summary>
+    [Fact]
+    public Task ManagedFallback_RejectsAnOversizedHeaderWithoutDecodingIt()
+    {
+        return HeadlessUi.RunAsync(() =>
+        {
+            var viewModel = CreateViewModel();
+            var claimsHuge = CreateTgaHeader(9000, 9000);
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            viewModel.SelectedAsset = CreateAssetItem("Assets/huge.tga", assetData: claimsHuge);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.Null(viewModel.ImagePreview);
+            // A decode would have allocated 9000 * 9000 * 4 bytes, about 324 MB.
+            Assert.True(allocated < 32L * 1024 * 1024, $"allocated {allocated:N0} bytes");
+        });
+    }
+
+    // Uncompressed 32-bit true colour header with no pixel data behind it.
+    private static byte[] CreateTgaHeader(int width, int height)
+    {
+        var header = new byte[18];
+        header[2] = 2;
+        header[12] = (byte)(width & 0xFF);
+        header[13] = (byte)(width >> 8);
+        header[14] = (byte)(height & 0xFF);
+        header[15] = (byte)(height >> 8);
+        header[16] = 32;
+        return header;
+    }
+
     private static UnityPackagePreviewViewModel CreateViewModel()
     {
         return new UnityPackagePreviewViewModel(new StubPreviewService(), "/packages/test.unitypackage");

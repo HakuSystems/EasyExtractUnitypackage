@@ -205,6 +205,15 @@ public sealed partial class UnityPackagePreviewViewModel
 
         try
         {
+            // The header first: FromMemory allocates the whole decoded image before the size check
+            // below could reject it, and the size comes from a downloaded package.
+            using (var probe = new MemoryStream(imageData, false))
+            {
+                if (BoundedImageDecoder.TryProbeImageSize(probe) is not { } size ||
+                    (long)size.Width * size.Height > MaxManagedDecodePixels)
+                    return null;
+            }
+
             var image = ImageResult.FromMemory(imageData, ColorComponents.RedGreenBlueAlpha);
             if (image?.Data is null || image.Width <= 0 || image.Height <= 0)
                 return null;

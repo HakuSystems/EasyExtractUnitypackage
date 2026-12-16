@@ -23,6 +23,33 @@ public sealed class BoundedImageDecoderTests
         Assert.Equal(3840, BoundedImageDecoder.SelectBoundedDecodeWidth(sourceWidth, 3840));
     }
 
+    /// <summary>
+    ///     The width bound alone let tall images through at full size: 2000 x 200000 decoded to
+    ///     about 1.6 GB. The pixel budget scales them down too, keeping the aspect ratio.
+    /// </summary>
+    [Theory]
+    [InlineData(2000, 200000, 384)]
+    [InlineData(8000, 4000, 3840)]
+    [InlineData(3000, 9000, 2217)]
+    public void SelectBoundedDecodeWidth_KeepsThePixelCountWithinBudget(int width, int height, int expected)
+    {
+        var bounded = BoundedImageDecoder.SelectBoundedDecodeWidth(width, height,
+            BoundedImageDecoder.MaxDecodeWidth, BoundedImageDecoder.MaxDecodePixels);
+
+        Assert.Equal(expected, bounded);
+        Assert.True((long)bounded!.Value * (height * (long)bounded.Value / width) <=
+                    BoundedImageDecoder.MaxDecodePixels);
+    }
+
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(3840, 3840)]
+    public void SelectBoundedDecodeWidth_LeavesImagesWithinBudgetAlone(int width, int height)
+    {
+        Assert.Null(BoundedImageDecoder.SelectBoundedDecodeWidth(width, height,
+            BoundedImageDecoder.MaxDecodeWidth, BoundedImageDecoder.MaxDecodePixels));
+    }
+
     [Fact]
     public void TryProbeImageWidth_ReadsWidthFromPngHeader()
     {
