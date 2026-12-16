@@ -170,7 +170,7 @@ public partial class MainWindow : Window
             return;
 
         _settings = settings;
-        ApplySettings(_settings);
+        ApplySettings(_settings, false);
         SetVersionText();
     }
 

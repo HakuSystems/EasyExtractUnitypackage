@@ -91,6 +91,10 @@ public partial class MainWindow : Window
     private object? _checkUpdatesButtonOriginalContent;
     private CreditsWindow? _creditsWindow;
     private Bitmap? _currentBackgroundBitmap;
+    private string? _currentBackgroundPath;
+    private int _backgroundLoadVersion;
+    private bool? _appliedContextMenuToggle;
+    private bool? _appliedSecurityScanning;
     private string? _currentVersionDisplay;
     private string _defaultDropPrimaryText = "Drag & drop files here";
     private string _defaultDropSecondaryText = "Supports batch extraction and live progress updates.";

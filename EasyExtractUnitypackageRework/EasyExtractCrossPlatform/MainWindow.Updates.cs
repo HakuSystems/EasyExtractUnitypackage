@@ -1,3 +1,5 @@
+using Velopack;
+
 namespace EasyExtractCrossPlatform;
 
 public partial class MainWindow : Window
@@ -36,6 +38,18 @@ public partial class MainWindow : Window
         {
             LoggingService.LogWarning("Automatic update failed", ex);
         }
+    }
+
+    private void ShowUpdateDeferredUntilRestart(UpdateInfo updateInfo)
+    {
+        LoggingService.LogInformation(
+            $"Update {updateInfo.TargetFullRelease.Version} downloaded during an extraction; installing at next start.");
+        SetVersionStatusMessage($"Update {updateInfo.TargetFullRelease.Version} ready", TimeSpan.FromSeconds(10));
+        ShowDropStatusMessage(
+            "Update downloaded",
+            $"Version {updateInfo.TargetFullRelease.Version} installs the next time you start EasyExtract.",
+            TimeSpan.FromSeconds(8),
+            UiSoundEffect.Subtle);
     }
 
     private async void CheckUpdatesButton_OnClick(object? sender, RoutedEventArgs e)
@@ -110,6 +124,15 @@ public partial class MainWindow : Window
                         Dispatcher.UIThread.Post(() => { SetVersionStatusMessage($"Downloading... {progress}%"); });
                     });
 
+                // The buttons stay usable during the download, so an extraction may have started
+                // since the click. Restarting now would cut it off; the downloaded update installs
+                // at the next start instead.
+                if (_isExtractionRunning)
+                {
+                    ShowUpdateDeferredUntilRestart(updateInfo);
+                    return;
+                }
+
                 // Apply
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
@@ -123,6 +146,12 @@ public partial class MainWindow : Window
 
                 // Small delay to show message
                 await Task.Delay(2000);
+
+                if (_isExtractionRunning)
+                {
+                    ShowUpdateDeferredUntilRestart(updateInfo);
+                    return;
+                }
 
                 _velopackUpdateService.ApplyUpdates(updateInfo);
             }

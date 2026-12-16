@@ -191,16 +191,32 @@ public partial class MainWindow : Window
         WindowPlacementService.SavePlacement(nameof(MainWindow), placementState);
     }
 
-    private void ApplySettings(AppSettings settings)
+    /// <param name="reloadQueue">
+    ///     False when the settings window saved: it edits these same settings and never the
+    ///     queue, and rebuilding the queue mid-extraction pulled rows out from under the run.
+    /// </param>
+    private void ApplySettings(AppSettings settings, bool reloadQueue = true)
     {
         UiSoundService.Instance.UpdateSettings(settings);
-        ReloadQueueFromSettings();
+        if (reloadQueue)
+            ReloadQueueFromSettings();
+        else if (_appliedSecurityScanning != settings.EnableSecurityScanning)
+            RefreshQueueSecurityIndicators();
+        _appliedSecurityScanning = settings.EnableSecurityScanning;
+
         ApplyTheme(settings.ApplicationTheme);
         _ = ApplyCustomBackgroundAsync(settings);
         ApplyUwUMode(settings);
         UpdateExtractionOverviewDisplay();
         QueueDiscordPresenceUpdate("Dashboard", settingsOverride: settings);
-        ContextMenuIntegrationService.UpdateContextMenuIntegration(settings.ContextMenuToggle);
+
+        // Rewrites registry keys or desktop files and, on Linux and macOS, refreshes system
+        // caches, so only when the switch actually changed (and once per start).
+        if (_appliedContextMenuToggle != settings.ContextMenuToggle)
+        {
+            ContextMenuIntegrationService.UpdateContextMenuIntegration(settings.ContextMenuToggle);
+            _appliedContextMenuToggle = settings.ContextMenuToggle;
+        }
     }
 
     private void ApplyUwUMode(AppSettings settings)

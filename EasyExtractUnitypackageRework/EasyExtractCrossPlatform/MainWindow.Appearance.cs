@@ -4,6 +4,9 @@ public partial class MainWindow : Window
 {
     private async Task ApplyCustomBackgroundAsync(AppSettings settings)
     {
+        // Every call invalidates loads still running from earlier calls, so an older image that
+        // finishes last can no longer replace the current one.
+        var version = Interlocked.Increment(ref _backgroundLoadVersion);
         var backgroundSettings = settings.CustomBackgroundImage;
         if (backgroundSettings is null)
         {
@@ -25,32 +28,53 @@ public partial class MainWindow : Window
         }
 
         var opacity = Math.Clamp(backgroundSettings.BackgroundOpacity, 0.0, 1.0);
+
+        // Only the opacity changed (slider): reuse the decoded image instead of loading the file,
+        // or downloading the URL, again.
+        if (_currentBackgroundBitmap is { } loaded &&
+            string.Equals(_currentBackgroundPath, backgroundPath, StringComparison.Ordinal))
+        {
+            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(CreateBackgroundBrush(loaded, opacity),
+                loaded, backgroundPath));
+            return;
+        }
+
         var bitmap = await LoadBackgroundBitmapAsync(backgroundPath);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
+            if (version != Volatile.Read(ref _backgroundLoadVersion))
+            {
+                bitmap?.Dispose();
+                return;
+            }
+
             if (bitmap is null)
             {
                 SetBackgroundBrush(_defaultBackgroundBrush, null);
                 return;
             }
 
-            var imageBrush = new ImageBrush(bitmap)
-            {
-                Stretch = Stretch.UniformToFill,
-                AlignmentX = AlignmentX.Center,
-                AlignmentY = AlignmentY.Center,
-                Opacity = opacity
-            };
-
-            SetBackgroundBrush(imageBrush, bitmap);
+            SetBackgroundBrush(CreateBackgroundBrush(bitmap, opacity), bitmap, backgroundPath);
         });
     }
 
-    private void SetBackgroundBrush(IBrush brush, Bitmap? associatedBitmap)
+    private static ImageBrush CreateBackgroundBrush(Bitmap bitmap, double opacity)
+    {
+        return new ImageBrush(bitmap)
+        {
+            Stretch = Stretch.UniformToFill,
+            AlignmentX = AlignmentX.Center,
+            AlignmentY = AlignmentY.Center,
+            Opacity = opacity
+        };
+    }
+
+    private void SetBackgroundBrush(IBrush brush, Bitmap? associatedBitmap, string? sourcePath = null)
     {
         var previousBitmap = _currentBackgroundBitmap;
         _currentBackgroundBitmap = associatedBitmap;
+        _currentBackgroundPath = associatedBitmap is null ? null : sourcePath;
 
         Background = brush;
 
@@ -153,6 +177,7 @@ public partial class MainWindow : Window
         DiscordRpcService.Instance.Dispose();
         _currentBackgroundBitmap?.Dispose();
         _currentBackgroundBitmap = null;
+        _currentBackgroundPath = null;
     }
 
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)

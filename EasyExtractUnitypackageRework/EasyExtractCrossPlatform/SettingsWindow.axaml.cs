@@ -16,6 +16,11 @@ public partial class SettingsWindow : Window
     private readonly ComboBox? _themeComboBox;
     private readonly SettingsViewModel _viewModel;
     private readonly IDisposable _windowPlacementTracker;
+    // Typing a path or dragging a slider changes the value on every keystroke or tick. Each save
+    // rewrites the whole settings file and makes the main window re-apply theme, background and
+    // integrations, so changes are collected and saved once the user pauses.
+    private static readonly TimeSpan AutoSaveDelay = TimeSpan.FromMilliseconds(400);
+    private readonly DispatcherTimer _autoSaveTimer = new() { Interval = AutoSaveDelay };
     private bool _autoSaveHandlersAttached;
     private bool _autoSaveReady;
     private bool _lastSaveFailed;
@@ -56,6 +61,7 @@ public partial class SettingsWindow : Window
         _packageLimitNumeric = this.FindControl<NumericUpDown>("PackageLimitNumeric");
         _assetCountNumeric = this.FindControl<NumericUpDown>("AssetCountNumeric");
 
+        _autoSaveTimer.Tick += OnAutoSaveTimerTick;
         Opened += OnOpened;
     }
 
@@ -197,6 +203,22 @@ public partial class SettingsWindow : Window
         if (!_autoSaveReady || _suppressAutoSave)
             return;
 
+        _autoSaveTimer.Stop();
+        _autoSaveTimer.Start();
+    }
+
+    private void OnAutoSaveTimerTick(object? sender, EventArgs e)
+    {
+        _autoSaveTimer.Stop();
+        PersistSettings();
+    }
+
+    private void FlushPendingAutoSave()
+    {
+        if (!_autoSaveTimer.IsEnabled)
+            return;
+
+        _autoSaveTimer.Stop();
         PersistSettings();
     }
 
@@ -462,6 +484,9 @@ public partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        // Before base.OnClosed: it raises Closed, and the main window unsubscribes SettingsSaved there.
+        FlushPendingAutoSave();
+        _autoSaveTimer.Tick -= OnAutoSaveTimerTick;
         base.OnClosed(e);
         _responsiveLayoutSubscription?.Dispose();
         _windowPlacementTracker.Dispose();
