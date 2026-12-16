@@ -61,7 +61,7 @@ The Desktop app is built for speed and safety on **.NET 10** and **Avalonia**.
 * **Selective Extraction:** Open a package in the preview, tick only the assets you need, and extract just those. Single assets can be exported directly.
 * **Organized Output:** Default output and temp folders, optionally sorted into category folders.
 * **Extraction Limits:** Per-asset, per-package, and asset-count caps (512 MB, 32 GB, and 25,000 by default, all adjustable) stop bloated or malicious packages before they fill your disk.
-* **Offline First:** Extraction runs entirely on your machine. With a connection, the app checks for updates, adds a short record of each run (file name, size, status, duration) to your web dashboard, and reports crashes automatically.
+* **Offline First:** Extraction runs entirely on your machine. With a connection, the app checks for updates, adds a short record of each run (file name, size, status, duration) to your web dashboard (switch it off in Settings), and reports crashes automatically.
 
 ### Discovery & Global Search
 Stop digging through folders. EasyExtract finds your packages instantly.
@@ -140,12 +140,12 @@ Join the [EasyExtract Discord server](https://discord.gg/Wn7XfhPCyD), run `/anal
 
 ### Extraction History
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/4ad9e235-dedc-4ab0-b346-f22a66c6c304" width="100%" alt="Extraction history"/>
+  <img src="docs/images/history-window.png" width="100%" alt="Extraction history with totals and daily activity"/>
 </div>
 
 ### Settings & Themes
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/46f547a6-f36c-458c-bb3c-4dff8ef33ed6" width="100%" alt="Settings"/>
+  <img src="docs/images/settings-window.png" width="100%" alt="Settings with output paths and feature toggles"/>
 </div>
 
 ### Web Interface
