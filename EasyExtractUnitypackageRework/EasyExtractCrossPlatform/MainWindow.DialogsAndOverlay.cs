@@ -125,6 +125,45 @@ public partial class MainWindow : Window
         QueueDiscordPresenceUpdate("Feedback", "Drafting feedback");
     }
 
+    private const int ProInterestPromptMinExtractions = 3;
+
+    private void ProInterestButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        OpenProInterestWindow();
+    }
+
+    private void OpenProInterestWindow()
+    {
+        if (_proInterestWindow is { IsVisible: true })
+        {
+            _proInterestWindow.Activate();
+            return;
+        }
+
+        var window = new ProInterestWindow(GetCurrentVersionForComparison());
+        window.Closed += (_, _) => _proInterestWindow = null;
+
+        _proInterestWindow = window;
+        window.Show(this);
+        UiSoundService.Instance.Play(UiSoundEffect.Subtle);
+    }
+
+    // Shown once per install, and only to people who already extracted a few packages,
+    // so brand-new users are not greeted with a survey before the app did anything for them.
+    private async Task ShowProInterestPromptIfDueAsync()
+    {
+        if (_settings.ProInterestPromptShown || _settings.TotalExtracted < ProInterestPromptMinExtractions)
+            return;
+
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        if (!IsVisible || _proInterestWindow is { IsVisible: true })
+            return;
+
+        _settings.ProInterestPromptShown = true;
+        AppSettingsService.Save(_settings);
+        OpenProInterestWindow();
+    }
+
     private void OnSettingsWindowSaved(object? sender, AppSettings settings)
     {
         if (sender is not SettingsWindow)

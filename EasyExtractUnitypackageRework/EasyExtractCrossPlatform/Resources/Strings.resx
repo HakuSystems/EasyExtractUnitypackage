@@ -86,6 +86,57 @@
     <data name="FeedbackWindow_Title" xml:space="preserve">
     <value>Send Feedback</value>
   </data>
+    <data name="ProInterestWindow_Title" xml:space="preserve">
+    <value>EasyExtract Pro</value>
+  </data>
+    <data name="ProInterestWindow_Header" xml:space="preserve">
+    <value>EasyExtract Pro is in the works</value>
+  </data>
+    <data name="ProInterestWindow_Description" xml:space="preserve">
+    <value>Everything you use today stays free. Pro is for people with big asset collections.</value>
+  </data>
+    <data name="ProInterestWindow_LibraryTitle" xml:space="preserve">
+    <value>Library</value>
+  </data>
+    <data name="ProInterestWindow_LibraryDescription" xml:space="preserve">
+    <value>Index your package folders once, then search inside every package without opening it.</value>
+  </data>
+    <data name="ProInterestWindow_ProfilesTitle" xml:space="preserve">
+    <value>Extraction profiles</value>
+  </data>
+    <data name="ProInterestWindow_ProfilesDescription" xml:space="preserve">
+    <value>Save your filters and folder rules, preview the result, run it again with one click.</value>
+  </data>
+    <data name="ProInterestWindow_Price" xml:space="preserve">
+    <value>Planned price: 39 EUR one-time, no subscription. Nothing to buy yet.</value>
+  </data>
+    <data name="ProInterestWindow_NoteWatermark" xml:space="preserve">
+    <value>What would you use it for? (optional)</value>
+  </data>
+    <data name="ProInterestWindow_Disclosure" xml:space="preserve">
+    <value>Your answer, app version and OS go to the developer. No account, no email.</value>
+  </data>
+    <data name="ProInterestWindow_NotForMe" xml:space="preserve">
+    <value>Not for me</value>
+  </data>
+    <data name="ProInterestWindow_Interested" xml:space="preserve">
+    <value>I'd want this</value>
+  </data>
+    <data name="ProInterestWindow_Status_Sending" xml:space="preserve">
+    <value>Sending...</value>
+  </data>
+    <data name="ProInterestWindow_Status_Sent" xml:space="preserve">
+    <value>Thanks, noted!</value>
+  </data>
+    <data name="ProInterestWindow_Status_Failed" xml:space="preserve">
+    <value>Could not send your answer: {0}</value>
+  </data>
+    <data name="MainWindow_ProComing" xml:space="preserve">
+    <value>Pro (coming)</value>
+  </data>
+    <data name="MainWindow_ProComingTooltip" xml:space="preserve">
+    <value>See what EasyExtract Pro will add</value>
+  </data>
     <data name="FeedbackWindow_VersionLabelFormat" xml:space="preserve">
     <value>Version: {0}</value>
   </data>

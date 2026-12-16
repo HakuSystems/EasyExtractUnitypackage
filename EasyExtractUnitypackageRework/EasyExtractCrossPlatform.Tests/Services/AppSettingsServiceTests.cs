@@ -81,6 +81,18 @@ public sealed class AppSettingsServiceTests : IDisposable
         Assert.Equal(@"C:\packs\one.unitypackage", settings.ExtractedUnitypackages[1].FilePath);
     }
 
+    [Theory]
+    [InlineData("""{ "TotalExtracted": 414 }""", false)]
+    [InlineData("""{ "TotalExtracted": 414, "ProInterestPromptShown": true }""", true)]
+    public void DeserializeForTests_ProInterestPromptShown_DefaultsToNotShownForExistingSettings(string json,
+        bool expected)
+    {
+        var settings = AppSettingsService.DeserializeForTests(json);
+
+        Assert.Equal(expected, settings.ProInterestPromptShown);
+        Assert.Equal(414, settings.TotalExtracted);
+    }
+
     [Fact]
     public void DeserializeForTests_MixedLegacyAndMalformedEntries_ConvertsAndSkipsInvalid()
     {

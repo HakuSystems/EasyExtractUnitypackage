@@ -959,6 +959,22 @@
                                     HorizontalAlignment="Right"
                                     Classes="footer-secondary">
                             <Button Classes="ghost"
+                                    ToolTip.Tip="{loc:Loc MainWindow_ProComingTooltip}"
+                                    Click="ProInterestButton_OnClick">
+                                <Button.Content>
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="6">
+                                        <PathIcon
+                                            Data="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2ZM19 15L20 17.5L22.5 18.5L20 19.5L19 22L18 19.5L15.5 18.5L18 17.5L19 15Z"
+                                            Width="18"
+                                            Height="18"
+                                            Foreground="{DynamicResource EasyAccentBrush}" />
+                                        <TextBlock Text="{loc:Loc MainWindow_ProComing}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button.Content>
+                            </Button>
+                            <Button Classes="ghost"
                                     ToolTip.Tip="{loc:Loc MainWindow_ViewCredits}"
                                     Click="CreditsButton_OnClick">
                                 <Button.Content>

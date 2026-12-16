@@ -18,8 +18,12 @@ public partial class MainWindow : Window
     {
         Opened -= OnMainWindowOpened;
 
+        // A launch with --extract is about getting work done, so the prompt waits for a normal start.
         if (_pendingStartupExtractions is null || _pendingStartupExtractions.Count == 0)
+        {
+            _ = ShowProInterestPromptIfDueAsync();
             return;
+        }
 
         var targets = _pendingStartupExtractions;
         _pendingStartupExtractions = null;

@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:EasyExtractCrossPlatform.Localization"
+        x:Class="EasyExtractCrossPlatform.ProInterestWindow"
+        Title="{loc:Loc ProInterestWindow_Title}"
+        Width="640"
+        Height="575"
+        MinWidth="560"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        TransparencyLevelHint="AcrylicBlur"
+        TransparencyBackgroundFallback="{DynamicResource EasyWindowBackgroundBrush}"
+        Foreground="{DynamicResource EasyTextColorBrush}"
+        Background="{DynamicResource EasyWindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="ScrollViewer.pro-scroll">
+            <Setter Property="Margin" Value="24" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        </Style>
+        <Style Selector="Window.compact ScrollViewer.pro-scroll">
+            <Setter Property="Margin" Value="12" />
+        </Style>
+        <Style Selector="Window.compact Border.pro-card">
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer Classes="pro-scroll">
+        <StackPanel Spacing="16">
+            <Border Classes="pro-card"
+                    Padding="32"
+                    Background="{DynamicResource EasyGlassGradientBrush}"
+                    BorderBrush="{DynamicResource EasyGlassBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{loc:Loc ProInterestWindow_Header}" Classes="display" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Loc ProInterestWindow_Description}" Classes="subtle" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="pro-card"
+                    Padding="28"
+                    Background="{DynamicResource EasyGlassGradientBrush}"
+                    BorderBrush="{DynamicResource EasyGlassBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <StackPanel Spacing="18">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="M3 3H11V11H3V3ZM3 13H11V21H3V13ZM13 3H21V11H13V3ZM15 15V19H19V15H15ZM13 13H21V21H13V13Z"
+                                  Width="20"
+                                  Height="20"
+                                  Margin="0,2,14,0"
+                                  VerticalAlignment="Top"
+                                  Foreground="{DynamicResource EasyAccentBrush}" />
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="{loc:Loc ProInterestWindow_LibraryTitle}" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Loc ProInterestWindow_LibraryDescription}" Classes="subtle" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="M3 17V19H9V17H3ZM3 5V7H13V5H3ZM13 21V19H21V17H13V15H11V21H13ZM7 9V11H3V13H7V15H9V9H7ZM21 13V11H11V13H21ZM15 9H17V7H21V5H17V3H15V9Z"
+                                  Width="20"
+                                  Height="20"
+                                  Margin="0,2,14,0"
+                                  VerticalAlignment="Top"
+                                  Foreground="{DynamicResource EasyAccentBrush}" />
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="{loc:Loc ProInterestWindow_ProfilesTitle}" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Loc ProInterestWindow_ProfilesDescription}" Classes="subtle" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Padding="14,10"
+                            CornerRadius="8"
+                            Background="{DynamicResource EasyGlassOverlayFaintBrush}"
+                            BorderBrush="{DynamicResource EasyGlassNeutralBorderBrush}"
+                            BorderThickness="1">
+                        <TextBlock Text="{loc:Loc ProInterestWindow_Price}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBox x:Name="NoteTextBox"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MinHeight="80"
+                             MaxLength="600"
+                             PlaceholderText="{loc:Loc ProInterestWindow_NoteWatermark}" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock x:Name="StatusTextBlock"
+                                   Classes="subtle"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Text="{loc:Loc ProInterestWindow_Disclosure}" />
+                        <Button x:Name="NotForMeButton"
+                                Grid.Column="1"
+                                Classes="ghost"
+                                Margin="18,0,8,0"
+                                Content="{loc:Loc ProInterestWindow_NotForMe}"
+                                Click="NotForMeButton_OnClick" />
+                        <Button x:Name="InterestedButton"
+                                Grid.Column="2"
+                                Classes="accent"
+                                Content="{loc:Loc ProInterestWindow_Interested}"
+                                Click="InterestedButton_OnClick" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
