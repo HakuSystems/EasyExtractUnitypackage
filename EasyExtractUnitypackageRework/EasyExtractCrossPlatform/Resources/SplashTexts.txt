@@ -1,36 +1,199 @@
 # One line is picked at random on every start and shown under the title.
 # One text per line. Empty lines and lines starting with # are ignored.
+# Keep every line under 80 characters; a test checks it.
+
+# The app
 No Unity Editor was harmed in this extraction.
 Now with 100% less import progress bar.
 Your avatar is in here somewhere.
 Drag, drop, done.
 Faster than waiting for the Unity Hub to load.
 A .unitypackage is just a tarball in a trench coat.
-Fun fact: a .unitypackage is a gzipped tar archive.
-Fun fact: every asset in a package lives in a folder named after its GUID.
-Fun fact: before Avalonia, EasyExtract was a Windows only WPF app.
-Fun fact: the first commit of this app is from 2021.
 GUIDs everywhere, and we found them all.
-owo what's this? A unitypackage?
-uwu
-EasyExtractUwUnitypackage says hi.
-UwU mode lives in the settings. You know you want it.
 Packages in, assets out.
 Small app, big packages.
 Batch extraction, because one package is never enough.
 Somewhere a 4 GB package is waiting for you.
 Your next avatar is one drop away.
-Lost a package? The search finds it anywhere on your drive.
-Tip: EasyExtract sits in the right click menu of every .unitypackage.
-Trust, but scan. The malware check lives in the settings.
 Previewing FBX files without asking Unity for permission.
 Powered by Avalonia and stubbornness.
 Runs on Windows, macOS and Linux.
 Not on your own PC? easyextract.net works in the browser.
+Still free. Still no ads.
+Extracting vibes since 2021.
+Unboxing day, every day.
+Opening packages like it's a birthday.
+Assets, report for duty.
+Extract first, ask questions later.
+Zero clicks in the Unity import dialog.
+No Library folder was rebuilt today.
+Your PC fan thanks you for not opening Unity.
+Unity takes a coffee break. We don't.
+This package contains exactly what it contains.
+Every package is a tiny mystery box.
+Mystery box opened. No refunds.
+Peek first, extract later.
+Preview before you extract. Your drive will thank you.
+Folder structure? Restored.
+Paths rebuilt, one GUID folder at a time.
+Tar, gzip, done. Simple as that.
+We speak fluent tarball.
+100% organic, free range assets.
+Fresh assets, straight from the package.
+Hand extracted with care.
+Your assets have left the building.
+Not a single pixel was harmed.
+Packages so big they need their own zip code.
+Bigger package? Bigger coffee.
+The queue is patient. The queue is kind.
+Queue it up and walk away.
+Drop ten packages, grab a snack, come back to folders.
+No temp project needed.
+Remember making a throwaway Unity project just to peek inside a package?
+Speedrunning the Unity import screen by skipping it.
+New personal best: zero minutes in the import dialog.
+This app runs on vibes and C#.
+Avalonia, Velopack and a lot of patience.
+Compiled for three operating systems. Debugged on all of them.
+Over 250 tests keep this app honest.
+Dark mode or light mode? Yes.
+
+# Fun facts
+Fun fact: a .unitypackage is a gzipped tar archive.
+Fun fact: every asset in a package lives in a folder named after its GUID.
+Fun fact: before Avalonia, EasyExtract was a Windows only WPF app.
+Fun fact: the first commit of this app is from 2021.
+Fun fact: each asset folder holds the asset, its .meta and a pathname file.
+Fun fact: the pathname file tells a package where each asset belongs.
+Fun fact: Unity GUIDs let you rename assets without breaking references.
+Fun fact: .meta files store an asset's GUID and import settings.
+Fun fact: Unity GUIDs are written as 32 hex characters.
+Fun fact: a GUID has 128 bits. Running out is not a concern.
+Fun fact: tar stands for tape archive.
+Fun fact: the tar format is older than the World Wide Web.
+Fun fact: gzip was first released in 1992.
+Fun fact: magenta materials in Unity mean the shader is missing or broken.
+Fun fact: EasyExtract is open source under the MIT license.
+Fun fact: easyextract.net extracts packages right in your browser.
+Fun fact: the UwU mode idea came from a chat back in 2022.
+Fun fact: in 2022 these lines were suggested by users.
+Fun fact: in 2022 this line came from the internet. Now it ships with the app.
+Fun fact: the 2022 splash screen made you wait three seconds. This one doesn't.
+Fun fact: there are around 200 of these lines.
+Fun fact: this line was picked at random. Restart for another one.
+
+# Tips
+Tip: EasyExtract sits in the right click menu of every .unitypackage.
+Trust, but scan. The malware check lives in the settings.
+Lost a package? The search finds it anywhere on your drive.
+UwU mode lives in the settings. You know you want it.
+Tip: drop a whole stack of packages at once to fill the queue.
+Tip: the queue survives a restart.
+Tip: the History window remembers your past extractions.
+Tip: the Duplicates window helps you find assets you have twice.
+Tip: preview a package before you extract it.
+Tip: 3D models can be previewed right in the app.
+Tip: audio files play straight from the preview.
+Tip: the preview also opens PDFs and images.
+Tip: you can set your own background image in the settings.
+Tip: switch between light and dark theme in the settings.
+Tip: the sounds can be turned off in the settings.
+Tip: Discord Rich Presence can be turned off in the settings.
+Tip: run EasyExtract with --extract and a path to use it from scripts.
+Tip: on Windows the search is powered by Everything.
+Tip: hover the search icon to reveal the search bar.
+Tip: pick a default output folder in the settings.
+Tip: "Open output folder" takes you straight to your files.
+Tip: sort extracted files into category folders in the settings.
+Tip: your extraction history can sync to the web dashboard.
+Tip: found a bug? The Feedback button sends it straight to us.
+Tip: the Credits show who helped build this.
+Tip: the malware scan looks for suspicious DLLs and Discord webhooks.
+Tip: huge trusted package? Raise the extraction limits in the settings.
+Tip: notifications can be switched off in the settings.
+Tip: with Auto update on, new versions install on the next start.
+Tip: you can rename the window title in the settings.
+
+# Creator life
+Upload, test, cry, repeat.
+One more avatar won't hurt. Probably.
+Polygon count is just a suggestion. Right?
+Optimize your avatars. Your friends' GPUs will thank you.
+Very Poor rank, very good vibes.
+PhysBones go wiggle.
+Bones that wiggle make people giggle.
+Your avatar looks great today.
+Blendshapes: because faces are complicated.
+Toon shader enthusiast detected.
+Lighting is 90% of the look. The other 10% is also lighting.
+Bake your lights, not your GPU.
+Prefabs inside prefabs inside prefabs.
+Version control is self care.
+Works on my machine.
+It's not a bug, it's an undocumented feature.
+99 little bugs in the code. Patch one down, 127 bugs around.
+That avatar has more blendshapes than you have browser tabs.
+47 shaders in the package, 3 of them used. Classic.
+Somewhere in this package is a texture called final_final_v3.png.
+Somewhere in this package is a material named New Material.
+Spoiler: it's mostly textures.
+70% textures, 20% materials, 10% mystery.
+Folders named Old, New and Use This. We've all been there.
+Every great avatar started as a package.
+Somewhere out there, a creator is proud of this package.
+Did someone say 400 MB of textures?
+
+# Respect the creators
+Support the creators whose packages you love.
+Only extract packages you're allowed to use.
+Respect asset licenses. Creators worked hard on those.
+Bought it? Extract it. Didn't buy it? Maybe buy it.
+Credit the creators in your avatar description.
+
+# Community
 Join the Discord, we have cookies.
 Bug reports welcome. Compliments too.
 Shoutout to everyone who ever reported a bug.
 Made with love. Bugs included free of charge.
+EasyExtractUwUnitypackage says hi.
+Say hi in the Discord sometime.
+Feature ideas welcome. Bad puns too.
+Got a splash text idea? Send it through Feedback.
+Your idea could be the next splash text.
+Thanks for using EasyExtract.
+Tell a friend. Or don't, we're not your boss.
+Star the repo on GitHub if you like it.
+Built by HakuSystems with a lot of help from the community.
+
+# Take care
+Remember to back up your projects. Seriously.
+Have you tried turning it off and on again?
+Did you drink water today?
+Stretch your back. The extraction can wait.
+Blink. Your eyes need it.
+Posture check.
+Take a break. The assets aren't going anywhere.
+Go touch some grass after this extraction.
+Sleep is also a feature.
+Eat something. Snacks count.
+Reminder: you're doing great.
+Be kind in public lobbies.
+Hydrated creators make better avatars.
+
+# Hello
+Hi there, creator.
+Have a nice day ^^
+Oh hey, you're back.
+Back for more packages?
+Let's open something cool.
+What are we extracting today?
+Whatever time it is, have a good one.
+Late night extraction session? Respect.
+Cozy extraction hours.
+
+# Nonsense
+owo what's this? A unitypackage?
+uwu
 If it compiles, ship it.
 0 errors, 0 warnings, 1 vibe.
 Built at 3 AM, tested at 4 AM.
@@ -39,11 +202,27 @@ It's not hoarding if it's sorted into folders.
 Your Downloads folder called. It wants its space back.
 A unitypackage a day keeps the editor away.
 Some say the queue is still extracting to this day.
-Remember to back up your projects. Seriously.
-Have you tried turning it off and on again?
-Did you drink water today?
-Stretch your back. The extraction can wait.
-Hello there, creator.
-Have a nice day ^^
-Still free. Still no ads.
-Extracting vibes since 2021.
+Now with extra sparkles.
+Freshly extracted, still warm.
+Batteries not included.
+Shake well before extracting.
+10 out of 10 packages recommend getting extracted.
+Ready when you are.
+Patience is a virtue. So is batch extraction.
+Loading witty text... done.
+Splash text not found. Just kidding.
+Achievement unlocked: opened EasyExtract.
+Achievement unlocked: read the splash text.
+Assets go brrr.
+Extraction speedrun, any%.
+Made in Germany, runs everywhere.
+Pack light, extract heavy.
+Today's mood: unpacking.
+The vibes are immaculate today.
+Sending virtual headpats.
+rawr means extract in dinosaur.
+nyaa~ extracting.
+*notices your unitypackage*
+(^_^)/
+( ._.) that package is big
+>.< so many assets

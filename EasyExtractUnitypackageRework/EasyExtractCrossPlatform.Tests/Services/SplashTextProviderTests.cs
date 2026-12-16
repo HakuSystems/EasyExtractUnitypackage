@@ -10,7 +10,8 @@ public sealed class SplashTextProviderTests
     {
         var lines = SplashTextProvider.LoadLines();
 
-        Assert.True(lines.Count >= 20, $"Expected at least 20 splash texts, found {lines.Count}.");
+        // One of the lines claims "around 200 of these lines".
+        Assert.True(lines.Count >= 180, $"Expected at least 180 splash texts, found {lines.Count}.");
         Assert.Equal(lines.Count, lines.Distinct(StringComparer.Ordinal).Count());
         // The line sits under the title next to the logo; a long one wraps into a wall of text.
         Assert.All(lines, line => Assert.True(line.Length <= 80, $"Splash text too long: {line}"));
