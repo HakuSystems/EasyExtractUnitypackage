@@ -34,7 +34,7 @@ Whether you are a developer checking assets or a power user managing a massive l
 1.  Go to [easyextract.net](https://www.easyextract.net/extract).
 2.  Drag & drop a `.unitypackage` (or a `.zip` / `.tar` that contains one).
 3.  Preview, scan, pick the files you want, and extract them into a folder or as a ZIP.
-4.  **Free Web** includes **3 extractions or 1 GB every 30 days**. Need more? Add **10 extractions for €2** (one-time) or go unlimited with **Premium Web for €15/month**. Current plans: [easyextract.net/premium](https://www.easyextract.net/premium).
+4.  **Free Web** includes **3 extractions or 1 GB every 30 days**. Need more? Add **10 extractions for €2** (one-time) or go unlimited for good with **Premium Web Lifetime for €10 once** (no subscription). Current plans: [easyextract.net/premium](https://www.easyextract.net/premium).
 
 ### Desktop App (Windows, macOS, Linux)
 *Free offline extraction with auto-updates.*
@@ -103,7 +103,7 @@ Don't import blind. Know what's inside.
 * **Security:** Built-in scanner for webhooks, links, and risky APIs in scripts (`.cs`, `.js`, `.boo`, `.dll.txt`, up to 2 MB each) before you download.
 * **Dashboard:** Extraction stats, quota, and history. Redeem a license key for Premium Web there.
 * **Free First Use:** Start with 3 extractions or 1 GB every 30 days before you ever need to pay.
-* **Paid Options:** 10 more extractions for €2 (one-time), or **Premium Web** for €15/month: unlimited browser extraction, the preview gallery, account access and history on every device, and priority support.
+* **Paid Options:** 10 more extractions for €2 (one-time), or **Premium Web Lifetime** for €10 once: unlimited browser extraction, the preview gallery, account access and history on every device, and priority support.
 
 ---
 
@@ -121,7 +121,7 @@ Join the [EasyExtract Discord server](https://discord.gg/Wn7XfhPCyD), run `/anal
 | **Setup** | **Instant** | One-Click Installer (Auto-Update) |
 | **Account History** | **Yes** | Local history, linkable to the web dashboard |
 | **Free Limit** | **3 extractions or 1 GB / 30 days** | Completely free |
-| **Paid Upgrade** | **10 more for €2, Premium Web €15/month** | None |
+| **Paid Upgrade** | **10 more for €2, Premium Web Lifetime €10 once** | None |
 | **Size Limits** | 512 MB per package | Adjustable (32 GB per package by default) |
 | **Previews** | Thumbnail gallery, first 12 free | **Images, PDFs, text, audio, 3D models** |
 | **Malware Scan** | Webhooks, links, risky APIs | Webhooks, links, risky APIs (opt-in) |
