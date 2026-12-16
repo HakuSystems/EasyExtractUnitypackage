@@ -41,7 +41,7 @@ Whether you are a developer checking assets or a power user managing a massive l
 
 1.  **Download** the latest release from [GitHub Releases](https://github.com/HakuSystems/EasyExtractUnitypackage/releases).
 2.  **Install & Run:**
-    * **Windows (x64):** Download and run `EasyExtractCrossPlatform-win-Setup.exe`. It installs to your local app data and launches automatically. Prefer no installer? Use `EasyExtractCrossPlatform-win-Portable.zip`.
+    * **Windows 10 or newer (x64):** Download and run `EasyExtractCrossPlatform-win-Setup.exe`. It installs to your local app data and launches automatically. Prefer no installer? Use `EasyExtractCrossPlatform-win-Portable.zip`.
     * **Linux (x64):** Download `EasyExtractCrossPlatform.AppImage`, make it executable (`chmod +x`), and run it.
     * **macOS (Apple Silicon):** Install `EasyExtractCrossPlatform-osx-Setup.pkg`, or use `EasyExtractCrossPlatform-osx-Portable.zip`.
 3.  **Enjoy:** Drag & drop packages, or let the search find them for you.
@@ -87,6 +87,7 @@ Don't import blind. Know what's inside.
 * **System Integration:** "Extract with EasyExtract" context menu entry in Windows Explorer, Linux file managers, and the macOS Services menu (on by default, toggle in Settings).
 * **Notifications & Sounds:** Notifications for finished extractions, plus optional sound cues.
 * **Feedback:** Send ideas and bug reports straight to the developer from inside the app.
+* **EasyExtract Pro (coming):** A preview of planned Pro features for big collections: a library that searches inside all your packages, and saved extraction profiles. After a few extractions the app shows it once on startup and asks whether you'd want it; afterwards it stays behind the "Pro (coming)" button. Your answer, an optional note, the app version and your OS go to the developer. Everything that is free today stays free.
 * **UwU Mode:** Don't ask, just toggle it in settings.
 
 ---
