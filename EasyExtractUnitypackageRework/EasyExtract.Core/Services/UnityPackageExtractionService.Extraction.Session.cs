@@ -149,6 +149,11 @@ public sealed partial class UnityPackageExtractionService
             const int batchLogInterval = 100;
             TarEntry? entry;
 
+            // True while an asset is written to the output folder. The catch below tolerates junk at
+            // the end of the archive, which is a read error; a failed write (file locked by another
+            // program, full disk) has to fail the run instead of ending it early as a success.
+            var writingOutput = false;
+
             try
             {
                 using (_logger.BeginPerformanceScope("ProcessTarEntries", "Extraction", _correlationId))
@@ -261,7 +266,11 @@ public sealed partial class UnityPackageExtractionService
                         _knownComponentsSeen++;
 
                         if (state.CanWriteToDisk && !_queuedStates.Contains(state))
+                        {
+                            writingOutput = true;
                             await HandleReadyStateAsync(state).ConfigureAwait(false);
+                            writingOutput = false;
+                        }
 
                         if (_tarEntriesProcessed % batchLogInterval == 0 &&
                             lastBatchLog.Elapsed.TotalSeconds >= 2)
@@ -274,7 +283,8 @@ public sealed partial class UnityPackageExtractionService
                 }
             }
             catch (Exception ex) when ((ex is IOException || ex is InvalidDataException) &&
-                                       ex is not ExtractionSecurityException)
+                                       ex is not ExtractionSecurityException &&
+                                       !writingOutput)
             {
                 if (_tarEntriesProcessed > 0)
                 {
