@@ -81,6 +81,18 @@ public sealed class AppSettingsServiceTests : IDisposable
         Assert.Equal(@"C:\packs\one.unitypackage", settings.ExtractedUnitypackages[1].FilePath);
     }
 
+    // Existing installs have no value yet; they keep syncing as before until the user turns it off.
+    [Theory]
+    [InlineData("""{ "TotalExtracted": 414 }""", true)]
+    [InlineData("""{ "TotalExtracted": 414, "SyncHistoryToWebDashboard": false }""", false)]
+    public void DeserializeForTests_SyncHistoryToWebDashboard_DefaultsToOnForExistingSettings(string json,
+        bool expected)
+    {
+        var settings = AppSettingsService.DeserializeForTests(json);
+
+        Assert.Equal(expected, settings.SyncHistoryToWebDashboard);
+    }
+
     [Theory]
     [InlineData("""{ "TotalExtracted": 414 }""", false)]
     [InlineData("""{ "TotalExtracted": 414, "ProInterestPromptShown": true }""", true)]

@@ -98,7 +98,10 @@ public partial class MainWindow : Window
             outputDirectory,
             DateTimeOffset.UtcNow);
 
-        _ = _hakuSyncService.SyncActivityAsync(_settings.DeviceId, historyEntry);
+        // Sends file name, size, result and duration to the web dashboard; the privacy policy
+        // promises that this can be switched off in the settings.
+        if (_settings.SyncHistoryToWebDashboard)
+            _ = _hakuSyncService.SyncActivityAsync(_settings.DeviceId, historyEntry);
     }
 
     private void WebDashboardClick(object? sender, RoutedEventArgs e)

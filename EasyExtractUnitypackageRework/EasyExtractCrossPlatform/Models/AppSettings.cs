@@ -23,6 +23,7 @@ public class AppSettings
     public bool ContextMenuToggle { get; set; } = true;
     public bool FirstRun { get; set; } = true;
     public bool ProInterestPromptShown { get; set; }
+    public bool SyncHistoryToWebDashboard { get; set; } = true;
     public bool DiscordRpc { get; set; } = true;
     public UpdateSettings Update { get; set; } = new();
     public bool ExtractedCategoryStructure { get; set; } = false;

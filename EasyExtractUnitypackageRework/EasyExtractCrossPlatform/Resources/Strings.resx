@@ -200,6 +200,12 @@
     <data name="SettingsWindow_DiscordToggle" xml:space="preserve">
       <value>Enable Discord Rich Presence</value>
     </data>
+    <data name="SettingsWindow_DashboardSyncToggle" xml:space="preserve">
+      <value>Sync extraction history to the web dashboard</value>
+    </data>
+    <data name="SettingsWindow_DashboardSyncTooltip" xml:space="preserve">
+      <value>After each extraction, sends the package file name, its size, the result and the duration to easyextract.net, so the run shows up in your web dashboard. Extraction itself always stays on your computer.</value>
+    </data>
   <data name="SettingsWindow_NotificationsToggle" xml:space="preserve">
       <value>Show extraction notifications</value>
     </data>
