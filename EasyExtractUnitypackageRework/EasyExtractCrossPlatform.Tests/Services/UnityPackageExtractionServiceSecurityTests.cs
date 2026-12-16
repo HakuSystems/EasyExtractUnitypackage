@@ -12,6 +12,7 @@ public sealed class UnityPackageExtractionServiceSecurityTests
 {
     [Theory]
     [InlineData("../evil.txt", "outside")]
+    [InlineData("Assets/.. /.. /evil.txt", "traversal hidden behind a trailing space")]
     [InlineData("/etc/passwd", "rooted")]
     [InlineData("C:/Windows/win.ini", "drive-qualified")]
     [InlineData("\\\\server\\share\\loot.txt", "UNC")]

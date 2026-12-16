@@ -131,10 +131,7 @@ public sealed partial class UnityPackageExtractionService
         if (string.IsNullOrWhiteSpace(input))
             throw CreateInvalidArchivePathException(input, "Path entry is empty.", correlationId, logger);
 
-        var sanitized = input.Replace('\\', '/')
-            .Replace("\r", string.Empty, StringComparison.Ordinal)
-            .Replace("\n", string.Empty, StringComparison.Ordinal)
-            .Trim();
+        var sanitized = TarEntryNames.FirstPathnameLine(input).Replace('\\', '/').Trim();
 
         if (string.IsNullOrWhiteSpace(sanitized))
             throw CreateInvalidArchivePathException(input, "Path entry is empty after normalization.", correlationId,
@@ -153,13 +150,14 @@ public sealed partial class UnityPackageExtractionService
 
         foreach (var segment in segments)
         {
-            if (segment is "." or "..")
+            // Trimmed first: ".. " would otherwise pass the check and still act as "..".
+            var trimmed = segment.Trim();
+            if (trimmed is "." or "..")
                 throw CreateInvalidArchivePathException(input,
                     "Path entry contains '.' or '..' traversal segments.",
                     correlationId,
                     logger);
 
-            var trimmed = segment.Trim();
             if (string.IsNullOrWhiteSpace(trimmed))
                 continue;
 

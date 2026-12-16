@@ -205,9 +205,7 @@ public sealed class DuplicateAssetScanner : IDuplicateAssetScanner
         using var reader = new StreamReader(stream, leaveOpen: true);
         var raw = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
 
-        // Unity writes the asset path on the first line; later lines carry unrelated metadata.
-        var firstLine = raw.Split('\n', 2)[0];
-        return firstLine.Replace('\\', '/').Trim();
+        return TarEntryNames.FirstPathnameLine(raw).Replace('\\', '/').Trim();
     }
 
     internal static (string AssetKey, string Component) SplitEntry(string? entryName)

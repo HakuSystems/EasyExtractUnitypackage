@@ -22,7 +22,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
     private const int MaxMatchesPerPatternPerFile = 5;
 
     private static readonly Regex DiscordWebhookRegex = new(
-        @"https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d{18}\/[A-Za-z0-9\-_]{68}",
+        @"https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d{17,20}\/[A-Za-z0-9\-_]{68}",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Regex LinkDetectionRegex = new(
@@ -47,8 +47,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
     {
         ".cs",
         ".js",
-        ".boo",
-        ".dll.txt" // dll.txt sometimes used for stealth
+        ".boo"
     };
 
     private static readonly string[] AllowedDomains =
@@ -65,7 +64,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
 
     private readonly IEasyExtractLogger _logger;
 
-    private readonly ConcurrentDictionary<string, Task<MaliciousCodeScanResult>> _pendingScans =
+    private readonly ConcurrentDictionary<string, Lazy<Task<MaliciousCodeScanResult>>> _pendingScans =
         new(StringComparer.OrdinalIgnoreCase);
 
     private readonly ConcurrentDictionary<string, CachedScanResult> _scanCache =
@@ -98,8 +97,19 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
             _scanCache.TryRemove(packagePath, out _);
         }
 
-        return await _pendingScans.GetOrAdd(packagePath,
-            path => ScanPackageInternalAsync(path, cancellationToken));
+        // Lazy so the scan starts once per path, and the entry is removed only after GetOrAdd has
+        // stored it: a scan that failed synchronously (file locked by Unity) used to be stored
+        // after its own cleanup ran, so every later scan of that path rethrew the old error.
+        var pending = _pendingScans.GetOrAdd(packagePath,
+            path => new Lazy<Task<MaliciousCodeScanResult>>(() => ScanPackageInternalAsync(path, cancellationToken)));
+        try
+        {
+            return await pending.Value.ConfigureAwait(false);
+        }
+        finally
+        {
+            _pendingScans.TryRemove(new KeyValuePair<string, Lazy<Task<MaliciousCodeScanResult>>>(packagePath, pending));
+        }
     }
 
     private async Task<MaliciousCodeScanResult> ScanPackageInternalAsync(
@@ -130,10 +140,6 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         {
             _logger.LogError($"Scan failed for '{packagePath}'.", ex);
             throw;
-        }
-        finally
-        {
-            _pendingScans.TryRemove(packagePath, out _);
         }
     }
 
@@ -178,7 +184,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
                 {
                     stats.PathComponentsSeen++;
                     var path = await ReadPathAsync(entry, cancellationToken);
-                    state.RelativePath = NormalizeFullPath(NormalizeAssetPath(path));
+                    state.RelativePath = NormalizeAssetPath(TarEntryNames.FirstPathnameLine(path));
 
                     // If we have pending data, process it now that we have the path
                     if (state.PendingAssetData is not null)
@@ -232,18 +238,6 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
     }
 
     // --- AssetProcessing Partials ---
-
-    private static string NormalizeFullPath(string path)
-    {
-        try
-        {
-            return Path.GetFullPath(path);
-        }
-        catch
-        {
-            return path;
-        }
-    }
 
     private static string NormalizeAssetPath(string? input)
     {
@@ -376,6 +370,10 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
 
     private static bool ShouldScanFile(string path)
     {
+        // ".dll.txt" is sometimes used to hide code; GetExtension only ever sees ".txt".
+        if (path.EndsWith(".dll.txt", StringComparison.OrdinalIgnoreCase))
+            return true;
+
         var extension = Path.GetExtension(path);
         return !string.IsNullOrWhiteSpace(extension) && ScannableExtensions.Contains(extension);
     }

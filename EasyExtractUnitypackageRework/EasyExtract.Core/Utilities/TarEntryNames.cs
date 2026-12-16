@@ -15,4 +15,25 @@ public static class TarEntryNames
 
         return normalized;
     }
+
+    /// <summary>
+    ///     A "pathname" entry holds the asset path on its first line. Some exporters add a second
+    ///     line ("00" or a 32 character hash); joined onto the path it turns "Stealer.cs" into
+    ///     "Stealer.cs00", which hides the file type from everything that looks at the extension.
+    ///     Blank lines before the path are skipped.
+    /// </summary>
+    public static string FirstPathnameLine(string? pathname)
+    {
+        if (string.IsNullOrEmpty(pathname))
+            return string.Empty;
+
+        foreach (var line in pathname.Split('\n'))
+        {
+            var candidate = line.TrimEnd('\r');
+            if (!string.IsNullOrWhiteSpace(candidate))
+                return candidate;
+        }
+
+        return string.Empty;
+    }
 }

@@ -523,10 +523,7 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
         if (string.IsNullOrWhiteSpace(input))
             return new PathNormalizationResult(string.Empty, string.Empty, EmptySegmentNormalizations);
 
-        var sanitized = input.Replace('\\', '/')
-            .Replace("\r", string.Empty, StringComparison.Ordinal)
-            .Replace("\n", string.Empty, StringComparison.Ordinal)
-            .Trim();
+        var sanitized = TarEntryNames.FirstPathnameLine(input).Replace('\\', '/').Trim();
 
         if (string.IsNullOrWhiteSpace(sanitized))
             return new PathNormalizationResult(string.Empty, string.Empty, EmptySegmentNormalizations);
@@ -540,11 +537,8 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
 
         foreach (var segment in segments)
         {
-            if (segment is "." or "..")
-                continue;
-
             var trimmed = segment.Trim();
-            if (string.IsNullOrWhiteSpace(trimmed))
+            if (trimmed is "." or ".." || string.IsNullOrWhiteSpace(trimmed))
                 continue;
 
             var filtered = new string(trimmed.Where(c => !InvalidFileNameCharacters.Contains(c)).ToArray());
