@@ -150,8 +150,22 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         {
             await using var stream = new FileStream(packagePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
                 FileOptions.Asynchronous | FileOptions.SequentialScan);
-            await using var gzipStream = new GZipStream(stream, CompressionMode.Decompress);
-            using var tarReader = new TarReader(gzipStream);
+
+            // Same formats as extraction: a package it would extract must not slip through unscanned.
+            var format = UnityPackageFormatDetector.Detect(stream);
+            if (format is not (UnityPackageFormat.GzipTar or UnityPackageFormat.Tar))
+            {
+                var reason =
+                    $"The file is {UnityPackageFormatDetector.Describe(format)}, not a .unitypackage, so it was not scanned.";
+                _logger.LogWarning($"Scan skipped for '{packagePath}': {reason}");
+                return new MaliciousCodeScanResult(packagePath, false, new List<MaliciousThreat>(),
+                    DateTimeOffset.UtcNow, true, reason);
+            }
+
+            await using var gzipStream = format == UnityPackageFormat.GzipTar
+                ? new GZipStream(stream, CompressionMode.Decompress)
+                : null;
+            using var tarReader = new TarReader(gzipStream ?? (Stream)stream);
 
             var collector = new MaliciousThreatCollector();
             var stats = new ScanStatistics();

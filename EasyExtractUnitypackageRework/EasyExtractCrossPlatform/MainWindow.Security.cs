@@ -70,6 +70,9 @@ public partial class MainWindow : Window
 
         if (result.IsMalicious)
             display.SetSecurityWarning(BuildSecuritySummaryText(result));
+        else if (result.ScanSkipped)
+            // Not scanned is not the same as clean, so the row must not look like a clean one.
+            display.SetSecurityInfo($"Scan skipped: {result.SkipReason ?? "package could not be read"}");
         else
             display.ClearSecurityIndicators();
     }

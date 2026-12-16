@@ -94,6 +94,40 @@ public sealed class UnityPackagePathnameMetadataLineTests
         Assert.Contains(result.Threats, threat => threat.Type == MaliciousThreatType.DiscordWebhook);
     }
 
+    /// <summary>
+    ///     Extraction accepts uncompressed tar, the scanner only read gzip. A plain tar came back as
+    ///     "scan skipped" with no threats, and since the UI never shows the skip, as clean.
+    /// </summary>
+    [Fact]
+    public async Task ScanPackageAsync_ScansUncompressedTarPackages()
+    {
+        using var fixture = new PackageFixture();
+        await fixture.WriteAsync(compress: false,
+            ("one/asset", Encoding.UTF8.GetBytes($"var url = \"{WebhookUrl}\";")),
+            ("one/pathname", "Assets/Stealer.cs"u8.ToArray()));
+
+        var service = new MaliciousCodeDetectionService(new RecordingLogger());
+
+        var result = await service.ScanPackageAsync(fixture.PackagePath);
+
+        Assert.False(result.ScanSkipped);
+        Assert.Contains(result.Threats, threat => threat.Type == MaliciousThreatType.DiscordWebhook);
+    }
+
+    [Fact]
+    public async Task ScanPackageAsync_ReportsAZipAsSkippedWithAReason()
+    {
+        using var fixture = new PackageFixture();
+        await File.WriteAllBytesAsync(fixture.PackagePath, [0x50, 0x4B, 0x03, 0x04, .. new byte[600]]);
+
+        var service = new MaliciousCodeDetectionService(new RecordingLogger());
+
+        var result = await service.ScanPackageAsync(fixture.PackagePath);
+
+        Assert.True(result.ScanSkipped);
+        Assert.Contains("ZIP", result.SkipReason, StringComparison.OrdinalIgnoreCase);
+    }
+
     private sealed class PackageFixture : IDisposable
     {
         private readonly string _rootDirectory =
@@ -113,12 +147,18 @@ public sealed class UnityPackagePathnameMetadataLineTests
                 Directory.Delete(_rootDirectory, true);
         }
 
-        public async Task WriteAsync(params (string EntryName, byte[] Content)[] entries)
+        public Task WriteAsync(params (string EntryName, byte[] Content)[] entries)
         {
+            return WriteAsync(true, entries);
+        }
+
+        public async Task WriteAsync(bool compress, params (string EntryName, byte[] Content)[] entries)
+        {
+            Directory.CreateDirectory(_rootDirectory);
             await using var fileStream =
                 new FileStream(PackagePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            await using var gzipStream = new GZipStream(fileStream, CompressionMode.Compress);
-            await using var writer = new TarWriter(gzipStream, TarEntryFormat.Pax);
+            await using var gzipStream = compress ? new GZipStream(fileStream, CompressionMode.Compress) : null;
+            await using var writer = new TarWriter(gzipStream ?? (Stream)fileStream, TarEntryFormat.Pax);
 
             foreach (var (entryName, content) in entries)
             {

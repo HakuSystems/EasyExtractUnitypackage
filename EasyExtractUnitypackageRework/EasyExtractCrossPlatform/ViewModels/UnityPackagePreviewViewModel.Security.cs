@@ -129,6 +129,12 @@ public sealed partial class UnityPackagePreviewViewModel
             SecurityScanFailed = false;
             SecurityErrorText = null;
         }
+        else if (result is { ScanSkipped: true })
+        {
+            SecurityStatusText = "Security scan skipped.";
+            SecurityScanFailed = true;
+            SecurityErrorText = result.SkipReason ?? "This package could not be scanned. Review it manually.";
+        }
         else if (result is not null)
         {
             SecurityStatusText = "No malicious code detected.";
