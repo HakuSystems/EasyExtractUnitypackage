@@ -245,28 +245,20 @@ public static partial class ContextMenuIntegrationService
         {
             var applicationsDirectory = Path.Combine(xdgDataHome, "applications");
             if (Directory.Exists(applicationsDirectory))
-                TryStartProcess("update-desktop-database", QuoteArgument(applicationsDirectory), applicationsDirectory);
+                TryStartProcess("update-desktop-database", [applicationsDirectory], applicationsDirectory);
 
             var mimeDirectory = Path.Combine(xdgDataHome, "mime");
             if (Directory.Exists(mimeDirectory))
-                TryStartProcess("update-mime-database", QuoteArgument(mimeDirectory), mimeDirectory);
+                TryStartProcess("update-mime-database", [mimeDirectory], mimeDirectory);
 
             var iconsDirectory = Path.Combine(xdgDataHome, "icons", "hicolor");
             if (Directory.Exists(iconsDirectory))
-                TryStartProcess("gtk-update-icon-cache", $"-f {QuoteArgument(iconsDirectory)}", iconsDirectory);
+                TryStartProcess("gtk-update-icon-cache", ["-f", iconsDirectory], iconsDirectory);
         }
         catch (Exception ex)
         {
             LoggingService.LogError("Failed to refresh Linux desktop caches.", ex);
         }
-    }
-
-    private static string QuoteArgument(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return string.Empty;
-
-        return $"\"{value}\"";
     }
 
     private static void EnsureLinuxFileMode(string path, UnixFileMode mode)

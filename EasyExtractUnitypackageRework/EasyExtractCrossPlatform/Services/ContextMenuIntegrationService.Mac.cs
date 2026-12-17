@@ -55,7 +55,7 @@ public static partial class ContextMenuIntegrationService
 	        File.WriteAllText(infoPlistPath, BuildMacInfoPlist());
 	        File.WriteAllText(workflowDocumentPath, BuildMacWorkflowDocument(executablePath));
 
-	        TryStartProcess("/System/Library/CoreServices/pbs", "-flush");
+	        TryStartProcess("/System/Library/CoreServices/pbs", ["-flush"]);
 	        LoggingService.LogInformation("macOS service registration completed.");
         }
         catch (Exception ex)
@@ -79,7 +79,7 @@ public static partial class ContextMenuIntegrationService
 		        Path.Combine(homeDirectory, "Library", "Services", "Extract with EasyExtract.workflow");
 	        DeleteDirectoryIfExists(workflowDirectory);
 
-	        TryStartProcess("/System/Library/CoreServices/pbs", "-flush");
+	        TryStartProcess("/System/Library/CoreServices/pbs", ["-flush"]);
 	        LoggingService.LogInformation("macOS Automator service removed.");
         }
         catch (Exception ex)
@@ -158,6 +158,17 @@ public static partial class ContextMenuIntegrationService
                """;
     }
 
+    // Inside double quotes bash still expands $, backticks and backslashes, so a path holding one of
+    // them broke the Quick Action or ran part of the path as a command.
+    private static string EscapeForDoubleQuotes(string value)
+    {
+        return value
+            .Replace(@"\", @"\\", StringComparison.Ordinal)
+            .Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("$", "\\$", StringComparison.Ordinal)
+            .Replace("`", "\\`", StringComparison.Ordinal);
+    }
+
     private static string BuildMacWorkflowDocument(string executablePath)
     {
         var commandScript = $$"""
@@ -166,7 +177,7 @@ public static partial class ContextMenuIntegrationService
                                   extension="${f##*.}"
                                   lower="$(printf '%s' "$extension" | tr '[:upper:]' '[:lower:]')"
                                   if [ "$lower" = "unitypackage" ]; then
-                                    "{{executablePath}}" {{CommandArgument}} "$f"
+                                    "{{EscapeForDoubleQuotes(executablePath)}}" {{CommandArgument}} "$f"
                                   fi
                                 fi
                               done

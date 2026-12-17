@@ -1,11 +1,14 @@
 using System.Runtime.ExceptionServices;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace EasyExtractCrossPlatform.Services;
 
 internal sealed class LinuxSearchService : IEverythingSearchService
 {
-    private static readonly string? FdPath = SearchUtilities.TryResolveExecutable("fd");
+    // Debian and Ubuntu ship fd as "fdfind" because another package owns the name "fd".
+    private static readonly string? FdPath =
+        SearchUtilities.TryResolveExecutable("fd") ?? SearchUtilities.TryResolveExecutable("fdfind");
     private static readonly string? PlocatePath = SearchUtilities.TryResolveExecutable("plocate");
     private static readonly string? LocatePath = SearchUtilities.TryResolveExecutable("locate");
     private static readonly string? FindPath = SearchUtilities.TryResolveExecutable("find");
@@ -402,12 +405,28 @@ internal sealed class LinuxSearchService : IEverythingSearchService
         return (results, excluded);
     }
 
-    private static string BuildRegexPattern(string query)
+    /// <summary>
+    ///     Pattern for locate -r (POSIX basic regex) and find -iregex (Emacs syntax). Regex.Escape
+    ///     writes .NET escapes, and "\(" is a group there, so "Avatar (Quest)" found nothing. Every
+    ///     character that is not a letter or digit goes into a bracket expression, which reads it
+    ///     literally in both dialects.
+    /// </summary>
+    internal static string BuildRegexPattern(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
             return @".*\.unitypackage$";
 
-        return @$".*{Regex.Escape(query)}.*\.unitypackage$";
+        var builder = new StringBuilder(".*");
+        foreach (var c in query.Trim())
+            builder.Append(char.IsLetterOrDigit(c) ? c.ToString()
+                : c switch
+                {
+                    ']' => "[]]",
+                    '^' => @"[\^]",
+                    _ => $"[{c}]"
+                });
+
+        return builder.Append(@".*\.unitypackage$").ToString();
     }
 
     private static LinuxBackend DetermineBackend()

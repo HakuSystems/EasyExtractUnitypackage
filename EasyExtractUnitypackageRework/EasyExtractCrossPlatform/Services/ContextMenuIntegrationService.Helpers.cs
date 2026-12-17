@@ -25,7 +25,9 @@ public static partial class ContextMenuIntegrationService
         return $"{executablePath},0";
     }
 
-    private static void TryStartProcess(string fileName, string arguments, string? workingDirectory = null)
+    // ArgumentList quotes each argument itself; a hand-built argument string broke on paths with quotes.
+    private static void TryStartProcess(string fileName, IReadOnlyList<string> arguments,
+        string? workingDirectory = null)
     {
         try
         {
@@ -40,14 +42,14 @@ public static partial class ContextMenuIntegrationService
             var startInfo = new ProcessStartInfo
             {
                 FileName = fileName,
-                Arguments = arguments,
                 WorkingDirectory = string.IsNullOrWhiteSpace(workingDirectory) ? string.Empty : workingDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
+            foreach (var argument in arguments)
+                startInfo.ArgumentList.Add(argument);
 
             using var process = Process.Start(startInfo);
-            process?.Dispose();
         }
         catch (Exception ex)
         {

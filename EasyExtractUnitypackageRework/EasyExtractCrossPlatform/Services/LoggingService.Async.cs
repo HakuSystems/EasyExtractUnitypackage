@@ -31,10 +31,13 @@ public static partial class LoggingService
             entry.Preferences.CaptureStackTraces);
         DispatchLogPayload(formattedPayload);
 
-        if (string.Equals(entry.Level, "ERROR", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(entry.Level, "ERROR", StringComparison.OrdinalIgnoreCase) &&
+            entry.ForwardToWebhook && ErrorReportPolicy.ShouldForward(entry.Exception))
         {
-            if (entry.ForwardToWebhook && ErrorReportPolicy.ShouldForward(entry.Exception))
-                QueueHakuWebhookDispatch(formattedPayload);
+            QueueHakuWebhookDispatch(formattedPayload);
+            // Same rule for the error dialog: failures logged as expected (forwardToWebhook: false,
+            // cancellations, network, unplugged drives) stay in the log. Every ERROR used to open a
+            // modal window, a failed search on macOS three of them per keystroke.
             NotifyErrorObservers(entry, formattedPayload);
         }
     }

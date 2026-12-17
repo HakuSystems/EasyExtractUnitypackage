@@ -101,9 +101,10 @@ public class HakuSyncService : IHakuSyncService
             using var response = await _httpClient.SendAsync(request, CancellationToken.None).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Silently fail
+            // A warning stays in the local log only; a dashboard outage is not worth an error report.
+            LoggingService.LogWarning("Syncing the extraction to the web dashboard failed.", ex);
         }
     }
 

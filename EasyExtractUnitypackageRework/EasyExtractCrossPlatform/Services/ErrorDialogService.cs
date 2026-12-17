@@ -10,7 +10,9 @@ public interface IErrorDialogService : IDisposable
 public sealed class ErrorDialogService : IErrorDialogService
 {
     private readonly object _gate = new();
+    private static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(1);
     private readonly Queue<PendingError> _pending = new();
+    private readonly Dictionary<string, DateTimeOffset> _lastShown = new(StringComparer.Ordinal);
     private bool _processing;
 
     public ErrorDialogService()
@@ -45,6 +47,12 @@ public sealed class ErrorDialogService : IErrorDialogService
     {
         lock (_gate)
         {
+            // The same failure repeating (a retry loop, every queued package) gets one dialog a minute.
+            var now = DateTimeOffset.UtcNow;
+            if (_lastShown.TryGetValue(error.Message, out var shownAt) && now - shownAt < RepeatWindow)
+                return;
+
+            _lastShown[error.Message] = now;
             _pending.Enqueue(error);
             if (_processing)
                 return;

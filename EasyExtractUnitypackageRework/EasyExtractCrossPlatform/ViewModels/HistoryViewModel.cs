@@ -89,7 +89,9 @@ public class HistoryViewModel
 
     private static IReadOnlyList<HistoryActivityPoint> BuildDailyActivity(IReadOnlyList<HistoryEntry> entries)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+        // Local days: with UTC, everything after midnight local time but before UTC midnight
+        // landed on yesterday's bar.
+        var today = DateOnly.FromDateTime(DateTime.Now);
         var buckets = new List<HistoryActivityBucket>();
         for (var offset = DailyActivityRangeDays - 1; offset >= 0; offset--)
         {
@@ -99,13 +101,13 @@ public class HistoryViewModel
 
         foreach (var entry in entries)
         {
-            var addedDay = DateOnly.FromDateTime(entry.AddedUtc.Date);
+            var addedDay = DateOnly.FromDateTime(entry.AddedUtc.LocalDateTime);
             var addedBucket = buckets.FirstOrDefault(bucket => bucket.Day == addedDay);
             addedBucket?.IncrementQueued();
 
             if (entry.ExtractedUtc is not null)
             {
-                var extractedDay = DateOnly.FromDateTime(entry.ExtractedUtc.Value.Date);
+                var extractedDay = DateOnly.FromDateTime(entry.ExtractedUtc.Value.LocalDateTime);
                 var extractedBucket = buckets.FirstOrDefault(bucket => bucket.Day == extractedDay);
                 extractedBucket?.IncrementExtracted();
             }

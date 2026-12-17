@@ -464,9 +464,9 @@ public static class AppSettingsService
         const int unableToRemoveReplaced = unchecked((int)0x80070497);
 
         // On Unix the same contention surfaces as errno-based HResults:
-        // EAGAIN/EWOULDBLOCK (11) for a held file lock, EACCES (13) for
+        // EAGAIN/EWOULDBLOCK (11 on Linux, 35 on macOS) for a held file lock, EACCES (13) for
         // transient permission contention.
-        const int eagain = 11;
+        var eagain = OperatingSystem.IsMacOS() ? 35 : 11;
         const int eacces = 13;
 
         if (ex is IOException ioException)
@@ -754,6 +754,11 @@ public static class AppSettingsService
                         out var date))
                     return date;
             }
+
+            // An object or array has to be read to its end, or the serializer throws and the
+            // whole settings file falls back to defaults over one odd field.
+            if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                reader.Skip();
 
             return null;
         }

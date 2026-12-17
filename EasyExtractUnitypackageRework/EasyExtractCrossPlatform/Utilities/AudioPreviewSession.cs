@@ -88,10 +88,9 @@ public sealed class AudioPreviewSession : IDisposable
 
     public event EventHandler<AudioPlaybackStoppedEventArgs>? PlaybackStopped;
 
-    public static bool Supports(string? extension, bool hasFile)
+    public static bool Supports(string? extension)
     {
-        var normalized = NormalizeExtension(extension);
-        return SupportsInternal(normalized, hasFile);
+        return SupportsInternal(NormalizeExtension(extension));
     }
 
     public static AudioPreviewSession? TryCreate(byte[]? data, string extension, string? filePath = null)
@@ -103,7 +102,7 @@ public sealed class AudioPreviewSession : IDisposable
         if (!hasFile && !hasData)
             return null;
 
-        if (!SupportsInternal(normalizedExtension, hasFile))
+        if (!SupportsInternal(normalizedExtension))
             return null;
 
         var ownsTempFile = false;
@@ -156,11 +155,9 @@ public sealed class AudioPreviewSession : IDisposable
         RewindInternal();
     }
 
-    private static bool SupportsInternal(string normalizedExtension, bool hasFile)
+    // A file on disk used to be enough, so models unpacked for the 3D preview were opened as audio.
+    private static bool SupportsInternal(string normalizedExtension)
     {
-        if (hasFile)
-            return true;
-
         return !string.IsNullOrEmpty(normalizedExtension) && KnownAudioExtensions.Contains(normalizedExtension);
     }
 

@@ -75,10 +75,20 @@ public sealed partial class DiscordRpcService
             return;
         }
 
-        _syncRoot.Wait();
         try
         {
-            if (_client is null || _client.IsDisposed || !_client.IsInitialized)
+            _syncRoot.Wait();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Dispose ran between the check above and here. Unhandled on this timer thread, the
+            // exception would end the process while the app is closing.
+            return;
+        }
+
+        try
+        {
+            if (_disposed || _client is null || _client.IsDisposed || !_client.IsInitialized)
                 return;
 
             ApplyPresenceLocked(settings, context.Value, true);
@@ -90,7 +100,8 @@ public sealed partial class DiscordRpcService
         finally
         {
             _syncRoot.Release();
-            _keepAliveTimer?.Change(KeepAliveInterval, Timeout.InfiniteTimeSpan);
+            if (!_disposed)
+                _keepAliveTimer?.Change(KeepAliveInterval, Timeout.InfiniteTimeSpan);
         }
     }
 

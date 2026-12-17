@@ -45,6 +45,12 @@ public static partial class ContextMenuIntegrationService
 
     private static string? ResolveExecutablePath()
     {
+        // Inside an AppImage the process runs from a temporary mount (/tmp/.mount_*) that is gone
+        // once the app exits; the runtime puts the real .AppImage path into APPIMAGE.
+        var appImage = OperatingSystem.IsLinux() ? Environment.GetEnvironmentVariable("APPIMAGE") : null;
+        if (!string.IsNullOrWhiteSpace(appImage) && File.Exists(appImage))
+            return appImage;
+
         if (!string.IsNullOrWhiteSpace(Environment.ProcessPath) && File.Exists(Environment.ProcessPath))
             return Environment.ProcessPath;
 

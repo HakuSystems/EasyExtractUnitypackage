@@ -338,9 +338,7 @@ public sealed partial class UnityPackagePreviewViewModel
         var data = asset.AssetData;
         var sliceLength = Math.Min(data.Length, maxPreviewBytes);
         var buffer = sliceLength == data.Length ? data : data[..sliceLength];
-        var (text, usedEncoding) = TryDecodeText(buffer);
-        if (text is null)
-            return;
+        var (text, usedEncoding) = DecodeText(buffer, sliceLength < data.Length);
 
         if (sliceLength < data.Length || asset.IsAssetDataTruncated)
         {
@@ -353,7 +351,7 @@ public sealed partial class UnityPackagePreviewViewModel
             IsTextPreviewTruncated = false;
         }
 
-        if (usedEncoding is not null && !usedEncoding.Equals(Encoding.UTF8))
+        if (!usedEncoding.Equals(Encoding.UTF8))
             text = $"// Encoding: {usedEncoding.EncodingName}{Environment.NewLine}{text}";
 
         TextPreview = text;
@@ -512,40 +510,35 @@ public sealed partial class UnityPackagePreviewViewModel
         return nonPrintable / (double)length < 0.2;
     }
 
-    private static (string? Text, Encoding? Encoding) TryDecodeText(byte[] data)
+    /// <summary>
+    ///     BOM first, then strict UTF-8, then Latin-1, which maps every byte. The old order tried
+    ///     UTF-16 second, and since that decoder never throws, every file that was not UTF-8
+    ///     (a Windows-1252 script with umlauts) showed as garbage.
+    /// </summary>
+    internal static (string Text, Encoding Encoding) DecodeText(byte[] data, bool cutOffAtTheEnd)
     {
-        Encoding? encoding = null;
-        string? text = null;
+        if (data is [0xFF, 0xFE, 0x00, 0x00, ..])
+            return (Encoding.UTF32.GetString(data, 4, data.Length - 4), Encoding.UTF32);
+        if (data is [0xEF, 0xBB, 0xBF, ..])
+            return (Encoding.UTF8.GetString(data, 3, data.Length - 3), Encoding.UTF8);
+        if (data is [0xFF, 0xFE, ..])
+            return (Encoding.Unicode.GetString(data, 2, data.Length - 2), Encoding.Unicode);
+        if (data is [0xFE, 0xFF, ..])
+            return (Encoding.BigEndianUnicode.GetString(data, 2, data.Length - 2), Encoding.BigEndianUnicode);
 
-        var encodings = new[]
-        {
-            new UTF8Encoding(false, true), Encoding.Unicode, Encoding.BigEndianUnicode, Encoding.UTF32
-        };
-
-        foreach (var candidate in encodings)
+        var strictUtf8 = new UTF8Encoding(false, true);
+        // A preview cut at 256 KB can end in the middle of a multi-byte character.
+        var maxTrim = cutOffAtTheEnd ? Math.Min(3, data.Length) : 0;
+        for (var trim = 0; trim <= maxTrim; trim++)
             try
             {
-                text = candidate.GetString(data);
-                encoding = candidate;
-                break;
+                return (strictUtf8.GetString(data, 0, data.Length - trim), Encoding.UTF8);
             }
-            catch
+            catch (DecoderFallbackException)
             {
-                // Try next encoding
+                // Not UTF-8, or the cut split a character: try a shorter slice, then Latin-1.
             }
 
-        if (text is null)
-            try
-            {
-                text = Encoding.GetEncoding("ISO-8859-1").GetString(data);
-                encoding = Encoding.GetEncoding("ISO-8859-1");
-            }
-            catch
-            {
-                text = null;
-                encoding = null;
-            }
-
-        return (text, encoding);
+        return (Encoding.Latin1.GetString(data), Encoding.Latin1);
     }
 }

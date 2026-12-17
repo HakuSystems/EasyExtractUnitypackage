@@ -81,7 +81,7 @@ public sealed partial class UnityPackagePreviewViewModel
         if (!hasData && !hasFile)
             return;
 
-        if (!AudioPreviewSession.Supports(asset.Extension, hasFile))
+        if (!AudioPreviewSession.Supports(asset.Extension))
             return;
 
         var session = AudioPreviewSession.TryCreate(asset.AssetData, asset.Extension, asset.AssetFilePath);

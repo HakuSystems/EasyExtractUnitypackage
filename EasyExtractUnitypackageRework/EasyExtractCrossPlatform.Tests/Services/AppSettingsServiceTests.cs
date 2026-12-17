@@ -63,6 +63,22 @@ public sealed class AppSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void DeserializeForTests_ObjectInADateField_KeepsTheRestOfTheFile()
+    {
+        const string json = """
+                            {
+                              "TotalExtracted": 42,
+                              "LastExtractionTime": { "unexpected": [1, 2] }
+                            }
+                            """;
+
+        var settings = AppSettingsService.DeserializeForTests(json);
+
+        Assert.Equal(42, settings.TotalExtracted);
+        Assert.Null(settings.LastExtractionTime);
+    }
+
+    [Fact]
     public void LoadAndSave_PublishTheDeviceIdWithoutAnotherFileRead()
     {
         var saved = AppSettingsService.CreateDefault();

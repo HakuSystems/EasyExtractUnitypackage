@@ -9,6 +9,17 @@ public sealed class LinuxSearchServiceTests
 {
     private static readonly string[] SearchRoots = ["/home", "/mnt"];
 
+    // Checked against GNU grep (basic regex) and find -iregex (Emacs): matches the parenthesised
+    // name and nothing else. The .NET-escaped pattern made "(Quest)" a group and found the wrong file.
+    [Theory]
+    [InlineData("Avatar (Quest)", @".*Avatar[ ][(]Quest[)].*\.unitypackage$")]
+    [InlineData("a+b?c", @".*a[+]b[?]c.*\.unitypackage$")]
+    [InlineData("x]^y", @".*x[]][\^]y.*\.unitypackage$")]
+    public void BuildRegexPattern_ReadsEverySpecialCharacterLiterally(string query, string expected)
+    {
+        Assert.Equal(expected, LinuxSearchService.BuildRegexPattern(query));
+    }
+
     [Fact]
     public void BuildFdArgumentsForQuery_UsesScopedRootForAbsoluteQuery()
     {

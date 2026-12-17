@@ -7,6 +7,12 @@ public sealed class ModelPreviewControl : Control
     public static readonly StyledProperty<ModelPreviewData?> ModelProperty =
         AvaloniaProperty.Register<ModelPreviewControl, ModelPreviewData?>(nameof(Model));
 
+    // Without it a new model stayed invisible until the next pointer move or resize.
+    static ModelPreviewControl()
+    {
+        AffectsRender<ModelPreviewControl>(ModelProperty);
+    }
+
     private Point? _lastPointerPosition;
     private double _pitch = -20.0;
     private double _yaw = 45.0;
