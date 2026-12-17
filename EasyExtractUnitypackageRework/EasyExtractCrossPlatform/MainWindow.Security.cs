@@ -210,7 +210,16 @@ public partial class MainWindow : Window
 
     private async Task<bool> WaitForSecurityClearanceAsync(string packagePath, MaliciousCodeScanResult result)
     {
-        var tcs = new TaskCompletionSource<bool>();
+        // Asynchronous continuations: otherwise the extraction resumed inside the button's click
+        // handler, before the overlay was even closed.
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // Cancelling the extraction while the prompt is open counts as "skip this package".
+        using var cancellation = (_extractionCts?.Token ?? CancellationToken.None).Register(() =>
+        {
+            if (tcs.TrySetResult(false))
+                Dispatcher.UIThread.Post(() => _ = CloseOverlayAsync());
+        });
 
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {

@@ -143,7 +143,7 @@ public partial class MainWindow : Window
                     _settings.UnitypackageFiles.RemoveAt(index);
             }
 
-        AppSettingsService.Save(_settings);
+        SaveSettingsAfterSuccess();
         if (!_isExtractionOverviewLive)
             UpdateExtractionOverviewDisplay();
     }

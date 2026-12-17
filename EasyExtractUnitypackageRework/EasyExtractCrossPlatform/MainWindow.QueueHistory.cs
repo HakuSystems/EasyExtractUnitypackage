@@ -71,24 +71,9 @@ public partial class MainWindow : Window
             ? existing
             : TrackHistoryEntry(historyLookup, fileInfo, normalizedPath);
 
-        var extractedBytes = 0L;
-        if (result.ExtractedFiles is { Count: > 0 })
-            foreach (var extractedFile in result.ExtractedFiles)
-            {
-                if (string.IsNullOrWhiteSpace(extractedFile))
-                    continue;
-
-                try
-                {
-                    var info = new FileInfo(extractedFile);
-                    if (info.Exists)
-                        extractedBytes += info.Length;
-                }
-                catch (Exception ex)
-                {
-                    LoggingService.LogWarning($"Failed to measure extracted file '{extractedFile}'.", ex);
-                }
-            }
+        // Extraction already summed what it wrote; asking the disk for every file again ran on the
+        // UI thread and stalled the window after large packages.
+        var extractedBytes = result.TotalSize;
 
         historyEntry.CaptureExtractionSnapshot(
             result.AssetsExtracted,

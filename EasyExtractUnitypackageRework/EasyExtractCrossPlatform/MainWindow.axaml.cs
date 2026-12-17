@@ -12,7 +12,6 @@ public partial class MainWindow : Window
     private readonly Button? _checkUpdatesButton;
     private readonly Button? _clearQueueButton;
     private readonly SemaphoreSlim _dashboardOpenGate = new(1, 1);
-    private readonly IBrush _defaultBackgroundBrush;
     private readonly Border? _dropZoneBorder;
     private readonly Grid? _dropZoneHostGrid;
     private readonly TextBlock? _dropZonePrimaryTextBlock;
@@ -161,7 +160,6 @@ public partial class MainWindow : Window
         _uwuDropPrimaryText = localization.GetString("MainWindow_DragAmpDropFilesHereUwU");
         _uwuDropSecondaryText = localization.GetString("MainWindow_SupportsBatchExtractionAndLiveProgressUwU");
 
-        _defaultBackgroundBrush = ResolveDefaultBackgroundBrush();
         _dropZoneBorder = this.FindControl<Border>("DropZoneBorder");
         _dropZoneHostGrid = this.FindControl<Grid>("DropZoneHostGrid");
         _dropZonePrimaryTextBlock = this.FindControl<TextBlock>("DropZonePrimaryTextBlock");

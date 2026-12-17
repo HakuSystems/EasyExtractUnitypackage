@@ -82,7 +82,7 @@ public partial class MainWindow : Window
         UpdateQueueVisualState();
 
         if (addedCount > 0)
-            AppSettingsService.Save(_settings);
+            SaveSettingsAfterSuccess();
 
         return new QueueResult(addedCount, alreadyQueuedCount);
     }

@@ -10,20 +10,20 @@ public partial class MainWindow : Window
         var backgroundSettings = settings.CustomBackgroundImage;
         if (backgroundSettings is null)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(_defaultBackgroundBrush, null));
+            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(null, null));
             return;
         }
 
         if (!backgroundSettings.IsEnabled)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(_defaultBackgroundBrush, null));
+            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(null, null));
             return;
         }
 
         var backgroundPath = backgroundSettings.BackgroundPath;
         if (string.IsNullOrWhiteSpace(backgroundPath))
         {
-            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(_defaultBackgroundBrush, null));
+            await Dispatcher.UIThread.InvokeAsync(() => SetBackgroundBrush(null, null));
             return;
         }
 
@@ -51,7 +51,7 @@ public partial class MainWindow : Window
 
             if (bitmap is null)
             {
-                SetBackgroundBrush(_defaultBackgroundBrush, null);
+                SetBackgroundBrush(null, null);
                 return;
             }
 
@@ -70,13 +70,21 @@ public partial class MainWindow : Window
         };
     }
 
-    private void SetBackgroundBrush(IBrush brush, Bitmap? associatedBitmap, string? sourcePath = null)
+    /// <param name="brush">
+    ///     Null goes back to the theme's background as a live resource. Assigning the brush that was
+    ///     resolved at start replaced the XAML's DynamicResource binding, so the window kept that
+    ///     theme's background: a #161616 window behind light-theme text after switching to Light.
+    /// </param>
+    private void SetBackgroundBrush(IBrush? brush, Bitmap? associatedBitmap, string? sourcePath = null)
     {
         var previousBitmap = _currentBackgroundBitmap;
         _currentBackgroundBitmap = associatedBitmap;
         _currentBackgroundPath = associatedBitmap is null ? null : sourcePath;
 
-        Background = brush;
+        if (brush is null)
+            Bind(BackgroundProperty, this.GetResourceObservable("EasyWindowBackgroundBrush"));
+        else
+            Background = brush;
 
         if (!ReferenceEquals(previousBitmap, associatedBitmap))
             previousBitmap?.Dispose();
@@ -272,12 +280,4 @@ public partial class MainWindow : Window
         return string.IsNullOrWhiteSpace(assemblyVersion) ? null : assemblyVersion.Trim();
     }
 
-    private IBrush ResolveDefaultBackgroundBrush()
-    {
-        if (Application.Current?.Resources.TryGetValue("EasyWindowBackgroundBrush", out var resource) == true &&
-            resource is IBrush brush)
-            return brush;
-
-        return Background ?? new SolidColorBrush(Colors.Black);
-    }
 }

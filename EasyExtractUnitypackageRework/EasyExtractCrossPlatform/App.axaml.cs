@@ -14,6 +14,14 @@ public class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+
+        // With "Follow system" Fluent tracks the OS by itself, but the app's own light and dark
+        // dictionaries were only picked once, so an OS switch at runtime left them behind.
+        ActualThemeVariantChanged += (_, _) =>
+        {
+            if (RequestedThemeVariant is null || RequestedThemeVariant == ThemeVariant.Default)
+                ApplyThemeResources(ThemeVariant.Default);
+        };
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -50,6 +58,15 @@ public class App : Application
             : EnsureDarkThemeResources();
 
         var mergedDictionaries = Resources.MergedDictionaries;
+        var otherDictionary = ReferenceEquals(targetDictionary, _lightThemeResources)
+            ? _darkThemeResources
+            : _lightThemeResources;
+
+        // Unchanged theme: swapping the dictionary anyway made every open window resolve all of
+        // its resources again, on every settings save.
+        if (mergedDictionaries.Contains(targetDictionary) &&
+            (otherDictionary is null || !mergedDictionaries.Contains(otherDictionary)))
+            return;
 
         RemoveThemeDictionary(mergedDictionaries, _lightThemeResources);
         RemoveThemeDictionary(mergedDictionaries, _darkThemeResources);
@@ -63,20 +80,8 @@ public class App : Application
         if (themeVariant != ThemeVariant.Default)
             return themeVariant;
 
-        if (ActualThemeVariant is { } actualVariant)
-            return actualVariant;
-
-        var platformTheme = PlatformSettings?.GetColorValues()?.ThemeVariant;
-
-        if (platformTheme is { } platformVariant)
-            return platformVariant switch
-            {
-                PlatformThemeVariant.Light => ThemeVariant.Light,
-                PlatformThemeVariant.Dark => ThemeVariant.Dark,
-                _ => ThemeVariant.Dark
-            };
-
-        return ThemeVariant.Dark;
+        // ActualThemeVariant is never null, so the platform fallback that followed it never ran.
+        return ActualThemeVariant == ThemeVariant.Light ? ThemeVariant.Light : ThemeVariant.Dark;
     }
 
     private ResourceDictionary EnsureLightThemeResources()

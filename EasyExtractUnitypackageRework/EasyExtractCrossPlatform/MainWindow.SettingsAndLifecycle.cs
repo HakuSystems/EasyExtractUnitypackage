@@ -143,6 +143,21 @@ public partial class MainWindow : Window
             _lastNormalPosition = e.Point;
     }
 
+    // The extraction or the queueing itself worked; a failed settings write (full disk, locked file)
+    // used to turn it into "Extraction failed" or "Failed to queue dropped files". The data stays
+    // in memory and goes out with the next save.
+    private void SaveSettingsAfterSuccess()
+    {
+        try
+        {
+            AppSettingsService.Save(_settings);
+        }
+        catch (Exception ex)
+        {
+            LoggingService.LogWarning("Settings could not be saved; the next save tries again.", ex);
+        }
+    }
+
     private void OnMainWindowClosing(object? sender, WindowClosingEventArgs e)
     {
         SaveWindowPlacement();
