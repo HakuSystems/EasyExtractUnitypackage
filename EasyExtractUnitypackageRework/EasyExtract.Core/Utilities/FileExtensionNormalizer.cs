@@ -277,7 +277,9 @@ public static class FileExtensionNormalizer
                 // Ignore and fall back to defaults.
             }
 
-        return DefaultExtensions;
+        // Sorted like the override file: the prefix match in Normalize needs longer extensions
+        // first, which the default list only had because it was ordered by hand.
+        return ParseExtensions(DefaultExtensions);
     }
 
     private static string? TryLocateOverrideFile()

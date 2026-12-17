@@ -21,17 +21,10 @@ public sealed partial class UnityPackageExtractionService
             4096, FileOptions.Asynchronous);
         var format = UnityPackageFormatDetector.Detect(packageStream);
 
-        Stream inputStream = packageStream;
-        GZipStream? gzipStream = null;
-
         switch (format)
         {
             case UnityPackageFormat.GzipTar:
-                gzipStream = new GZipStream(packageStream, CompressionMode.Decompress);
-                inputStream = gzipStream;
-                break;
             case UnityPackageFormat.Tar:
-                inputStream = packageStream;
                 break;
             case UnityPackageFormat.TooSmall:
                 throw new InvalidDataException(
@@ -40,7 +33,11 @@ public sealed partial class UnityPackageExtractionService
                 throw CreateInvalidFormatException(format, packagePath, correlationId);
         }
 
-        await using var tarReader = new TarReader(inputStream, true);
+        // await using, so the decompressor is released even when a later step throws.
+        await using var gzipStream = format == UnityPackageFormat.GzipTar
+            ? new GZipStream(packageStream, CompressionMode.Decompress)
+            : null;
+        await using var tarReader = new TarReader(gzipStream ?? (Stream)packageStream, true);
 
         var normalizedOutputDirectory = NormalizeOutputDirectory(outputDirectory);
         var limits = UnityPackageExtractionLimits.Normalize(options.Limits);
@@ -60,29 +57,14 @@ public sealed partial class UnityPackageExtractionService
             _logger, // Inject Logger
             options.IncludeAssetKeys);
 
+        // ExtractAsync logs both cases; logging here as well wrote every failure twice.
         try
         {
             return await session.ExecuteAsync().ConfigureAwait(false);
         }
         catch (ExtractionSecurityException ex)
         {
-            _logger.LogWarning(
-                $"Extraction rejected due to archive security validation failure | path='{packagePath}' | correlationId={correlationId}",
-                ex);
-
             throw new InvalidDataException(ex.Message, ex);
-        }
-        catch (InvalidDataException ex)
-        {
-            _logger.LogWarning(
-                $"Extraction failed: invalid package data | path='{packagePath}' | correlationId={correlationId}",
-                ex);
-            throw;
-        }
-        finally
-        {
-            if (gzipStream != null)
-                await gzipStream.DisposeAsync().ConfigureAwait(false);
         }
     }
 

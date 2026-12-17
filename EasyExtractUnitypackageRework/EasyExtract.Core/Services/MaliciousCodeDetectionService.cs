@@ -189,7 +189,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
                 if (string.IsNullOrWhiteSpace(entryName))
                     continue;
 
-                var (assetKey, componentName) = SplitEntryName(entryName);
+                var (assetKey, componentName) = TarEntryNames.Split(entryName);
                 if (string.IsNullOrWhiteSpace(assetKey))
                     continue;
 
@@ -229,6 +229,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
             }
 
             var threats = collector.BuildResults();
+            stats.ThreatCount = threats.Count;
             var isMalicious = threats.Count > 0;
 
             _logger.LogInformation(
@@ -560,17 +561,6 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         return host.EndsWith("." + allowed, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static (string AssetKey, string ComponentName) SplitEntryName(string entryName)
-    {
-        var normalized = TarEntryNames.StripArchiveRootPrefix(entryName.Replace('\\', '/'));
-        var firstSlash = normalized.IndexOf('/');
-        if (firstSlash < 0)
-            return (string.Empty, string.Empty);
-
-        var key = normalized[..firstSlash].Trim();
-        var remainder = normalized[(firstSlash + 1)..].Trim();
-        return (key, remainder.ToLowerInvariant());
-    }
 
     // --- Collectors Partials ---
 

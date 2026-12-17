@@ -12,7 +12,8 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
     // '/' and NUL), so the desktop app and the Linux-hosted HakuApi would
     // normalize the same archive differently. Use the Windows superset on every
     // platform so output paths and collision detection stay identical.
-    private static readonly HashSet<char> InvalidFileNameCharacters =
+    // Shared with the preview, which applies the same rules to the same pathnames.
+    internal static readonly HashSet<char> InvalidFileNameCharacters =
         BuildInvalidFileNameCharacters();
 
     private static HashSet<char> BuildInvalidFileNameCharacters()

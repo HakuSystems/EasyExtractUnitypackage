@@ -17,6 +17,23 @@ public static class TarEntryNames
     }
 
     /// <summary>
+    ///     Splits "guid/component" into the asset key and the lower-case component name ("asset",
+    ///     "asset.meta", "pathname", "preview.png"). Empty strings when the name has no folder part.
+    /// </summary>
+    public static (string AssetKey, string ComponentName) Split(string? entryName)
+    {
+        if (string.IsNullOrWhiteSpace(entryName))
+            return (string.Empty, string.Empty);
+
+        var normalized = StripArchiveRootPrefix(entryName.Replace('\\', '/'));
+        var slash = normalized.IndexOf('/');
+        if (slash < 0)
+            return (string.Empty, string.Empty);
+
+        return (normalized[..slash].Trim(), normalized[(slash + 1)..].Trim().ToLowerInvariant());
+    }
+
+    /// <summary>
     ///     A "pathname" entry holds the asset path on its first line. Some exporters add a second
     ///     line ("00" or a 32 character hash); joined onto the path it turns "Stealer.cs" into
     ///     "Stealer.cs00", which hides the file type from everything that looks at the extension.

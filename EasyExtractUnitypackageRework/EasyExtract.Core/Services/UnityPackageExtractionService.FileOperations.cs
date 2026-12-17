@@ -146,84 +146,38 @@ public sealed partial class UnityPackageExtractionService
             directoryEnsured = true;
         }
 
-        if (plan.WriteAsset && state.Asset is { HasContent: true } assetComponent)
+        async Task WriteComponentAsync(AssetComponent component, string path, string failure)
         {
             EnsureDirectory();
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                await assetComponent.CopyToAsync(targetPath, cancellationToken).ConfigureAwait(false);
-                writtenFiles.Add(targetPath);
+                await component.CopyToAsync(path, cancellationToken).ConfigureAwait(false);
+                writtenFiles.Add(path);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 if (DiskSpaceHelper.IsDiskFull(ex))
                 {
-                    var friendlyMessage = DiskSpaceHelper.BuildFriendlyMessage(targetPath);
-                    logger.LogError(
-                        $"{friendlyMessage} | path='{targetPath}' | correlationId={correlationId}",
-                        ex);
+                    var friendlyMessage = DiskSpaceHelper.BuildFriendlyMessage(path);
+                    logger.LogError($"{friendlyMessage} | path='{path}' | correlationId={correlationId}", ex);
                     throw new IOException(friendlyMessage, ex);
                 }
 
                 logger.LogError(
-                    $"Failed to write asset | path='{targetPath}' | size={assetComponent.Length} | correlationId={correlationId}",
-                    ex);
+                    $"{failure} | path='{path}' | size={component.Length} | correlationId={correlationId}", ex);
                 throw;
             }
         }
+
+        if (plan.WriteAsset && state.Asset is { HasContent: true } assetComponent)
+            await WriteComponentAsync(assetComponent, targetPath, "Failed to write asset").ConfigureAwait(false);
 
         if (plan.WriteMeta && metaPath is not null && state.Meta is { HasContent: true } metaComponent)
-        {
-            EnsureDirectory();
-            cancellationToken.ThrowIfCancellationRequested();
-            try
-            {
-                await metaComponent.CopyToAsync(metaPath, cancellationToken).ConfigureAwait(false);
-                writtenFiles.Add(metaPath);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                if (DiskSpaceHelper.IsDiskFull(ex))
-                {
-                    var friendlyMessage = DiskSpaceHelper.BuildFriendlyMessage(metaPath);
-                    logger.LogError(
-                        $"{friendlyMessage} | path='{metaPath}' | correlationId={correlationId}",
-                        ex);
-                    throw new IOException(friendlyMessage, ex);
-                }
-
-                logger.LogError(
-                    $"Failed to write meta file | path='{metaPath}' | correlationId={correlationId}", ex);
-                throw;
-            }
-        }
+            await WriteComponentAsync(metaComponent, metaPath, "Failed to write meta file").ConfigureAwait(false);
 
         if (plan.WritePreview && previewPath is not null && state.Preview is { HasContent: true } previewComponent)
-        {
-            EnsureDirectory();
-            cancellationToken.ThrowIfCancellationRequested();
-            try
-            {
-                await previewComponent.CopyToAsync(previewPath, cancellationToken).ConfigureAwait(false);
-                writtenFiles.Add(previewPath);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                if (DiskSpaceHelper.IsDiskFull(ex))
-                {
-                    var friendlyMessage = DiskSpaceHelper.BuildFriendlyMessage(previewPath);
-                    logger.LogError(
-                        $"{friendlyMessage} | path='{previewPath}' | correlationId={correlationId}",
-                        ex);
-                    throw new IOException(friendlyMessage, ex);
-                }
-
-                logger.LogError(
-                    $"Failed to write preview | path='{previewPath}' | correlationId={correlationId}", ex);
-                throw;
-            }
-        }
+            await WriteComponentAsync(previewComponent, previewPath, "Failed to write preview").ConfigureAwait(false);
 
         return writtenFiles;
     }
@@ -457,15 +411,4 @@ public sealed partial class UnityPackageExtractionService
     }
 
 
-    private static (string AssetKey, string ComponentName) SplitEntryName(string entryName)
-    {
-        var normalized = TarEntryNames.StripArchiveRootPrefix(entryName.Replace('\\', '/'));
-        var firstSlash = normalized.IndexOf('/');
-        if (firstSlash < 0)
-            return (string.Empty, string.Empty);
-
-        var key = normalized[..firstSlash].Trim();
-        var remainder = normalized[(firstSlash + 1)..].Trim();
-        return (key, remainder.ToLowerInvariant());
-    }
 }

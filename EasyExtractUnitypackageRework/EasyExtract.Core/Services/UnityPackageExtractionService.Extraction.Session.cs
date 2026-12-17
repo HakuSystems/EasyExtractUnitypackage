@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Formats.Tar;
+using EasyExtract.Core.Utilities;
 using EasyExtract.Core.Models;
 
 namespace EasyExtract.Core.Services;
@@ -9,7 +10,6 @@ public sealed partial class UnityPackageExtractionService
 {
     private sealed class ExtractionSession
     {
-        private readonly int _assetsDuplicated;
 
         private readonly Dictionary<string, UnityPackageAssetState> _assetStates =
             new(StringComparer.OrdinalIgnoreCase);
@@ -31,9 +31,7 @@ public sealed partial class UnityPackageExtractionService
         private readonly bool _organizeByCategories;
         private readonly string _outputDirectory;
         private readonly string _packagePath;
-        private readonly List<PendingAssetWrite> _pendingWrites = new();
         private readonly IProgress<UnityPackageExtractionProgress>? _progress;
-        private readonly HashSet<UnityPackageAssetState> _queuedStates = new();
 
         private readonly TarReader _tarReader;
         private readonly string _temporaryDirectoryPath;
@@ -71,7 +69,6 @@ public sealed partial class UnityPackageExtractionService
             _cancellationToken = cancellationToken;
             _correlationId = correlationId;
             _logger = logger;
-            _assetsDuplicated = 0;
             _calculatedTotalSize = 0;
             _includedAssetKeys = BuildIncludedAssetKeys(includeAssetKeys);
         }
@@ -101,9 +98,6 @@ public sealed partial class UnityPackageExtractionService
                 if (!_extractionRequired)
                     return CompleteWithoutExtraction();
 
-                if (_pendingWrites.Count > 0)
-                    await FlushPendingWritesAsync().ConfigureAwait(false);
-
                 CleanupCorruptedDirectories(_directoriesToCleanup, _correlationId, _logger);
 
                 // Reached even when every queued write produced no files, so classify here too
@@ -111,7 +105,7 @@ public sealed partial class UnityPackageExtractionService
                 var outcome = DetermineOutcome();
                 var detail = BuildOutcomeDetail(outcome);
                 var summary =
-                    $"ExtractInternal completed | package='{_packagePath}' | outcome={outcome} | assetsExtracted={_extractedCount} | filesWritten={_extractedFiles.Count} | size={_calculatedTotalSize} | tarEntries={_tarEntriesProcessed} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedNoPath={CountAssetsWithoutPath()} | skippedNoContent={CountAssetsWithoutContent()} | skippedByFilter={_filteredAssetKeys.Count} | duplicated={_assetsDuplicated} | correlationId={_correlationId}";
+                    $"ExtractInternal completed | package='{_packagePath}' | outcome={outcome} | assetsExtracted={_extractedCount} | filesWritten={_extractedFiles.Count} | size={_calculatedTotalSize} | tarEntries={_tarEntriesProcessed} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedNoPath={CountAssetsWithoutPath()} | skippedNoContent={CountAssetsWithoutContent()} | skippedByFilter={_filteredAssetKeys.Count} | correlationId={_correlationId}";
 
                 if (outcome == UnityPackageExtractionOutcome.NoAssetsRecognized)
                     _logger.LogWarning(summary);
@@ -177,7 +171,7 @@ public sealed partial class UnityPackageExtractionService
                             continue;
                         }
 
-                        var (assetKey, componentName) = SplitEntryName(entryName);
+                        var (assetKey, componentName) = TarEntryNames.Split(entryName);
                         if (string.IsNullOrWhiteSpace(assetKey) || string.IsNullOrWhiteSpace(componentName))
                         {
                             await DrainEntryDataAsync(entry.DataStream).ConfigureAwait(false);
@@ -214,44 +208,14 @@ public sealed partial class UnityPackageExtractionService
                                 break;
                             }
                             case "asset":
-                            {
-                                var component = await CreateAssetComponentAsync(
-                                    entry,
-                                    _temporaryDirectoryPath,
-                                    _limits,
-                                    _limiter,
-                                    _cancellationToken,
-                                    _correlationId,
-                                    _logger).ConfigureAwait(false);
-                                state.SetAssetComponent(component);
+                                state.SetAssetComponent(await ReadComponentAsync(entry).ConfigureAwait(false));
                                 break;
-                            }
                             case "asset.meta":
-                            {
-                                var component = await CreateAssetComponentAsync(
-                                    entry,
-                                    _temporaryDirectoryPath,
-                                    _limits,
-                                    _limiter,
-                                    _cancellationToken,
-                                    _correlationId,
-                                    _logger).ConfigureAwait(false);
-                                state.SetMetaComponent(component);
+                                state.SetMetaComponent(await ReadComponentAsync(entry).ConfigureAwait(false));
                                 break;
-                            }
                             case "preview.png":
-                            {
-                                var component = await CreateAssetComponentAsync(
-                                    entry,
-                                    _temporaryDirectoryPath,
-                                    _limits,
-                                    _limiter,
-                                    _cancellationToken,
-                                    _correlationId,
-                                    _logger).ConfigureAwait(false);
-                                state.SetPreviewComponent(component);
+                                state.SetPreviewComponent(await ReadComponentAsync(entry).ConfigureAwait(false));
                                 break;
-                            }
                             default:
                                 await DrainEntryDataAsync(entry.DataStream).ConfigureAwait(false);
                                 _tarEntriesSkipped++;
@@ -263,7 +227,7 @@ public sealed partial class UnityPackageExtractionService
                         // Unity package at all, no matter how many entries it had.
                         _knownComponentsSeen++;
 
-                        if (state.CanWriteToDisk && !_queuedStates.Contains(state))
+                        if (state.CanWriteToDisk)
                         {
                             writingOutput = true;
                             await HandleReadyStateAsync(state).ConfigureAwait(false);
@@ -306,15 +270,21 @@ public sealed partial class UnityPackageExtractionService
                 $"TAR entry processing completed | totalEntries={_tarEntriesProcessed} | skipped={_tarEntriesSkipped} | uniqueAssets={_assetStates.Count} | correlationId={_correlationId}");
         }
 
+        private Task<AssetComponent?> ReadComponentAsync(TarEntry entry)
+        {
+            return CreateAssetComponentAsync(entry, _temporaryDirectoryPath, _limits, _limiter, _cancellationToken,
+                _correlationId, _logger);
+        }
+
         private async Task ProcessRemainingAssetStatesAsync()
         {
             _logger.LogInformation(
-                $"Processing remaining asset states | remaining={_assetStates.Count} | queued={_queuedStates.Count} | correlationId={_correlationId}");
+                $"Processing remaining asset states | remaining={_assetStates.Count} | correlationId={_correlationId}");
 
             var remainingProcessed = 0;
             foreach (var state in _assetStates.Values)
             {
-                if (!state.CanWriteToDisk || _queuedStates.Contains(state))
+                if (!state.CanWriteToDisk)
                     continue;
 
                 await HandleReadyStateAsync(state).ConfigureAwait(false);
@@ -389,11 +359,6 @@ public sealed partial class UnityPackageExtractionService
 
         private UnityPackageExtractionResult CompleteWithoutExtraction()
         {
-            foreach (var pending in _pendingWrites)
-                pending.State.MarkAsCompleted();
-
-            _pendingWrites.Clear();
-            _queuedStates.Clear();
             CleanupCorruptedDirectories(_directoriesToCleanup, _correlationId, _logger);
 
             var outcome = DetermineOutcome();
@@ -452,7 +417,6 @@ public sealed partial class UnityPackageExtractionService
                 _logger.LogInformation(
                     $"Asset skipped (already up-to-date) | path='{state.RelativePath}' | target='{targetPath}' | correlationId={_correlationId}");
                 state.MarkAsCompleted();
-                _queuedStates.Remove(state);
                 return;
             }
 
@@ -461,14 +425,9 @@ public sealed partial class UnityPackageExtractionService
                 _extractionRequired = true;
                 _logger.LogInformation(
                     $"First asset queued for extraction | path='{state.RelativePath}' | correlationId={_correlationId}");
-                _pendingWrites.Add(new PendingAssetWrite(state, targetPath, metaPath, previewPath, plan));
-                _queuedStates.Add(state);
-                await FlushPendingWritesAsync().ConfigureAwait(false);
             }
-            else
-            {
-                await WriteAndTrackAsync(state, targetPath, metaPath, previewPath, plan).ConfigureAwait(false);
-            }
+
+            await WriteAndTrackAsync(state, targetPath, metaPath, previewPath, plan).ConfigureAwait(false);
         }
 
         private async Task WriteAndTrackAsync(
@@ -514,30 +473,6 @@ public sealed partial class UnityPackageExtractionService
             }
 
             state.MarkAsCompleted();
-            _queuedStates.Remove(state);
-        }
-
-        private async Task FlushPendingWritesAsync()
-        {
-            if (_pendingWrites.Count == 0)
-                return;
-
-            _logger.LogInformation(
-                $"FlushPendingWrites: flushing pending assets | count={_pendingWrites.Count} | correlationId={_correlationId}");
-
-            foreach (var pending in _pendingWrites)
-                await WriteAndTrackAsync(
-                    pending.State,
-                    pending.TargetPath,
-                    pending.MetaPath,
-                    pending.PreviewPath,
-                    pending.Plan).ConfigureAwait(false);
-
-            _pendingWrites.Clear();
-            _queuedStates.Clear();
-
-            _logger.LogInformation(
-                $"FlushPendingWrites completed | correlationId={_correlationId}");
         }
 
         private void RollbackWrittenFiles()

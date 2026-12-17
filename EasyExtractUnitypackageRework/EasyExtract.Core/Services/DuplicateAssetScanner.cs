@@ -162,7 +162,7 @@ public sealed class DuplicateAssetScanner : IDuplicateAssetScanner
                 if (entry.EntryType is not (TarEntryType.RegularFile or TarEntryType.V7RegularFile))
                     continue;
 
-                var (assetKey, component) = SplitEntry(entry.Name);
+                var (assetKey, component) = TarEntryNames.Split(entry.Name);
                 if (assetKey.Length == 0 || entry.DataStream is not { } data)
                     continue;
 
@@ -208,16 +208,4 @@ public sealed class DuplicateAssetScanner : IDuplicateAssetScanner
         return TarEntryNames.FirstPathnameLine(raw).Replace('\\', '/').Trim();
     }
 
-    internal static (string AssetKey, string Component) SplitEntry(string? entryName)
-    {
-        if (string.IsNullOrWhiteSpace(entryName))
-            return (string.Empty, string.Empty);
-
-        var normalized = TarEntryNames.StripArchiveRootPrefix(entryName.Replace('\\', '/'));
-        var slash = normalized.IndexOf('/');
-        if (slash < 0)
-            return (string.Empty, string.Empty);
-
-        return (normalized[..slash].Trim(), normalized[(slash + 1)..].Trim().ToLowerInvariant());
-    }
 }

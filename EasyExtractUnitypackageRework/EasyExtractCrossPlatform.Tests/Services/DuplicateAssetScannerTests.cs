@@ -1,6 +1,7 @@
 using System.Text;
 using EasyExtract.Core.Models;
 using EasyExtract.Core.Services;
+using EasyExtract.Core.Utilities;
 using EasyExtractCrossPlatform.Tests.Support;
 using Xunit;
 
@@ -202,7 +203,7 @@ public sealed class DuplicateAssetScannerTests : IDisposable
     [InlineData("", "", "")]
     public void SplitEntry_SeparatesGuidFromComponent(string entryName, string expectedKey, string expectedComponent)
     {
-        var (key, component) = DuplicateAssetScanner.SplitEntry(entryName);
+        var (key, component) = TarEntryNames.Split(entryName);
 
         Assert.Equal(expectedKey, key);
         Assert.Equal(expectedComponent, component);

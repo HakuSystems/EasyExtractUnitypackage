@@ -18,14 +18,6 @@ public sealed partial class UnityPackageExtractionService
     }
 
 
-    private sealed record PendingAssetWrite(
-        UnityPackageAssetState State,
-        string TargetPath,
-        string? MetaPath,
-        string? PreviewPath,
-        AssetWritePlan Plan);
-
-
     private sealed class ExtractionLimiter
     {
         private int _assetCount;

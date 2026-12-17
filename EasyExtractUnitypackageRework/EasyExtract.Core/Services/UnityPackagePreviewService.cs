@@ -27,20 +27,7 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
     // Keep in sync with UnityPackageExtractionService: use the Windows superset
     // of invalid characters on every platform for deterministic normalization.
     private static readonly HashSet<char> InvalidFileNameCharacters =
-        BuildInvalidFileNameCharacters();
-
-    private static HashSet<char> BuildInvalidFileNameCharacters()
-    {
-        var characters = new HashSet<char>(Path.GetInvalidFileNameChars())
-        {
-            '"', '<', '>', '|', ':', '*', '?', '\\', '/'
-        };
-
-        for (var c = '\0'; c <= '\u001f'; c++)
-            characters.Add(c);
-
-        return characters;
-    }
+        UnityPackageExtractionService.InvalidFileNameCharacters;
 
     private static readonly PathSegmentNormalization[] EmptySegmentNormalizations =
         Array.Empty<PathSegmentNormalization>();
@@ -148,7 +135,7 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
                     if (string.IsNullOrWhiteSpace(entryName))
                         continue;
 
-                    var (assetKey, componentName) = SplitEntryName(entryName);
+                    var (assetKey, componentName) = TarEntryNames.Split(entryName);
                     if (string.IsNullOrWhiteSpace(assetKey) || string.IsNullOrWhiteSpace(componentName))
                         continue;
 
@@ -314,7 +301,7 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
                 if (string.IsNullOrWhiteSpace(entryName))
                     continue;
 
-                var (assetKey, componentName) = SplitEntryName(entryName);
+                var (assetKey, componentName) = TarEntryNames.Split(entryName);
                 if (string.IsNullOrWhiteSpace(assetKey) ||
                     !string.Equals(componentName, "asset", StringComparison.Ordinal))
                     continue;
@@ -563,17 +550,6 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
                UnityAssetClassification.IsModelExtension(extension);
     }
 
-    private static (string AssetKey, string ComponentName) SplitEntryName(string entryName)
-    {
-        var normalized = TarEntryNames.StripArchiveRootPrefix(entryName.Replace('\\', '/'));
-        var firstSlash = normalized.IndexOf('/');
-        if (firstSlash < 0)
-            return (string.Empty, string.Empty);
-
-        var key = normalized[..firstSlash].Trim();
-        var remainder = normalized[(firstSlash + 1)..].Trim();
-        return (key, remainder.ToLowerInvariant());
-    }
 
     private static PathNormalizationResult NormalizeRelativePath(string? input)
     {
