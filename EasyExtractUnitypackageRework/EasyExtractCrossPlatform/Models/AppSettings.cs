@@ -11,17 +11,13 @@ public class AppSettings
     public bool EnableNotifications { get; set; } = true;
     public bool EnableSecurityScanning { get; set; } = false;
     public string DefaultOutputPath { get; set; } = string.Empty;
-    public long TotalSizeBytes { get; set; }
-    public bool IsLoading { get; set; }
     public DateTimeOffset? LastExtractionTime { get; set; }
-    public List<string> SearchEverythingResults { get; set; } = new();
     public List<UnityPackageFile> UnitypackageFiles { get; set; } = new();
     public string AppTitle { get; set; } = DefaultAppTitle;
     public string LicenseTier { get; set; } = "Free";
     public int ApplicationTheme { get; set; }
     public bool UwUModeActive { get; set; }
     public bool ContextMenuToggle { get; set; } = true;
-    public bool FirstRun { get; set; } = true;
     public bool ProInterestPromptShown { get; set; }
     public bool SyncHistoryToWebDashboard { get; set; } = true;
     public bool DiscordRpc { get; set; } = true;
@@ -30,12 +26,8 @@ public class AppSettings
     public string DefaultTempPath { get; set; } = string.Empty;
     public UnityPackageExtractionLimits ExtractionLimits { get; set; } = UnityPackageExtractionLimits.Default;
     public int TotalExtracted { get; set; }
-    public int CurrentExtractedCount { get; set; }
-    public int TotalFilesToExtract { get; set; }
     public int TotalFilesExtracted { get; set; }
     public List<HistoryEntry> History { get; set; } = new();
-    public List<string> IgnoredUnityPackages { get; set; } = new();
-    public List<string> SearchEverything { get; set; } = new();
     public List<ExtractedPackageModel> ExtractedUnitypackages { get; set; } = new();
 
     public CustomBackgroundImageSettings CustomBackgroundImage { get; set; } = new()
@@ -43,17 +35,7 @@ public class AppSettings
         IsEnabled = false
     };
 
-    public int TotalFolders { get; set; }
-    public int TotalScripts { get; set; }
-    public int TotalMaterials { get; set; }
     public string DeviceId { get; set; } = Guid.NewGuid().ToString();
-    public int Total3DObjects { get; set; }
-    public int TotalImages { get; set; }
-    public int TotalAudios { get; set; }
-    public int TotalControllers { get; set; }
-    public int TotalConfigurations { get; set; }
-    public int TotalEncryptedFiles { get; set; }
-    public int TotalAnimations { get; set; }
     public bool EnableStackTrace { get; set; } = true;
     public bool EnablePerformanceLogging { get; set; } = true;
     public bool EnableMemoryTracking { get; set; } = true;

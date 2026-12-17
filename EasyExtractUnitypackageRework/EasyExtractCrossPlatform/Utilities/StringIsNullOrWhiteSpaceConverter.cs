@@ -4,8 +4,6 @@ namespace EasyExtractCrossPlatform.Utilities;
 
 public sealed class StringIsNullOrWhiteSpaceConverter : IValueConverter
 {
-    public static StringIsNullOrWhiteSpaceConverter Instance { get; } = new();
-
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is BindingNotification notification)

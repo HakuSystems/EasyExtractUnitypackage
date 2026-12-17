@@ -13,7 +13,6 @@ public sealed class UnityPackageAssetPreviewItem : INotifyPropertyChanged
         FileName = Path.GetFileName(RelativePath);
         Directory = Path.GetDirectoryName(RelativePath) ?? string.Empty;
         AssetSizeBytes = asset.AssetSizeBytes;
-        HasMetaFile = asset.HasMetaFile;
         PreviewImageData = asset.PreviewImageData;
         AssetData = asset.AssetData;
         IsAssetDataTruncated = asset.IsAssetDataTruncated;
@@ -38,7 +37,6 @@ public sealed class UnityPackageAssetPreviewItem : INotifyPropertyChanged
 
     public long AssetSizeBytes { get; }
 
-    public bool HasMetaFile { get; }
 
     public byte[]? PreviewImageData { get; }
 
@@ -80,24 +78,6 @@ public sealed class UnityPackageAssetPreviewItem : INotifyPropertyChanged
     [SuppressMessage("Globalization", "CA1305:Specify IFormatProvider")]
     private static string FormatFileSize(long bytes)
     {
-        if (bytes <= 0)
-            return "0 B";
-
-        var units = new[]
-        {
-            "B", "KB", "MB", "GB", "TB", "PB"
-        };
-        var size = (double)bytes;
-        var unitIndex = 0;
-
-        while (size >= 1024 && unitIndex < units.Length - 1)
-        {
-            size /= 1024;
-            unitIndex++;
-        }
-
-        return unitIndex == 0
-            ? $"{bytes} {units[unitIndex]}"
-            : $"{size:0.##} {units[unitIndex]}";
+        return ByteSize.Format(bytes);
     }
 }

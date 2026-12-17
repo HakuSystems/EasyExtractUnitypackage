@@ -65,7 +65,6 @@ public sealed partial class UnityPackagePreviewViewModel
         }
     }
 
-    public bool CanSeekAudio => _audioPreviewSession?.CanSeek ?? false;
 
     public RelayCommand PlayAudioPreviewCommand { get; }
 

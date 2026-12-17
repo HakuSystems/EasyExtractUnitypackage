@@ -56,7 +56,6 @@ public sealed partial class UnityPackagePreviewViewModel
 
     public bool IsSearchActive => !string.IsNullOrWhiteSpace(_searchText);
 
-    public bool HasMultipleCategories => Categories.Count > 1;
 
     public int AssetCount => Assets.Count;
 
@@ -101,7 +100,6 @@ public sealed partial class UnityPackagePreviewViewModel
         OnPropertyChanged(nameof(SelectedCategory));
         OnPropertyChanged(nameof(IsTreeViewVisible));
         OnPropertyChanged(nameof(IsListViewVisible));
-        OnPropertyChanged(nameof(HasMultipleCategories));
     }
 
     private void ApplyCategoryFilter()

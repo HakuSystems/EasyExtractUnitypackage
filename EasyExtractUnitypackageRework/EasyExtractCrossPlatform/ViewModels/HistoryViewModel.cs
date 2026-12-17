@@ -215,17 +215,7 @@ public class HistoryViewModel
 
     private static string FormatBytes(long bytes)
     {
-        if (bytes <= 0)
-            return "0 B";
-
-        var units = new[]
-        {
-            "B", "KB", "MB", "GB", "TB"
-        };
-        var order = (int)Math.Floor(Math.Log(bytes, 1024));
-        order = Math.Clamp(order, 0, units.Length - 1);
-        var value = bytes / Math.Pow(1024, order);
-        return $"{value:0.#} {units[order]}";
+        return ByteSize.Format(bytes);
     }
 
     private static string FormatDuration(double milliseconds)

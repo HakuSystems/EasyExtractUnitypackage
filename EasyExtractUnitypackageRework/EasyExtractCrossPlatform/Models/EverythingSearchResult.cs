@@ -48,25 +48,6 @@ public sealed class EverythingSearchResult
 
     private static string FormatSize(long bytes)
     {
-        if (bytes < 0)
-            return "Unknown";
-
-        if (bytes < 1024)
-            return $"{bytes} B";
-
-        double readable = bytes;
-        string[] suffixes =
-        {
-            "B", "KB", "MB", "GB", "TB", "PB"
-        };
-        var suffixIndex = 0;
-
-        while (readable >= 1024 && suffixIndex < suffixes.Length - 1)
-        {
-            readable /= 1024;
-            suffixIndex++;
-        }
-
-        return $"{readable:0.##} {suffixes[suffixIndex]}";
+        return bytes < 0 ? "Unknown" : ByteSize.Format(bytes);
     }
 }

@@ -62,33 +62,9 @@ public static partial class ContextMenuIntegrationService
         if (string.IsNullOrWhiteSpace(command))
             return false;
 
-        try
-        {
-            if (Path.IsPathRooted(command))
-                return File.Exists(command);
-
-            var pathValue = Environment.GetEnvironmentVariable("PATH");
-            if (string.IsNullOrWhiteSpace(pathValue))
-                return false;
-
-            var segments = pathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-            foreach (var segment in segments)
-            {
-                var trimmed = segment.Trim();
-                if (string.IsNullOrWhiteSpace(trimmed))
-                    continue;
-
-                var candidate = Path.Combine(trimmed, command);
-                if (File.Exists(candidate))
-                    return true;
-            }
-        }
-        catch (Exception ex)
-        {
-            LoggingService.LogError($"Failed to probe PATH for '{command}'.", ex);
-        }
-
-        return false;
+        return Path.IsPathRooted(command)
+            ? File.Exists(command)
+            : SearchUtilities.TryResolveExecutable(command) is not null;
     }
 
     private static void DeleteFileIfExists(string? path)

@@ -15,9 +15,12 @@ public sealed partial class EverythingSearchService
 
     private const int DefaultMaxResults = 200;
 
+    // A term with a backslash is matched against the whole path, so this covers the recycle bin
+    // of every drive. Only C: and E: were excluded, and hits in other bins used up the result
+    // budget before being filtered out afterwards.
     private static readonly string[] ExcludedSearchScopes =
     {
-        @"!""C:\$RECYCLE.BIN\""", @"!""E:\$RECYCLE.BIN\"""
+        @"!""\$RECYCLE.BIN\"""
     };
 
     private static readonly string[] ExcludedPathFragments =

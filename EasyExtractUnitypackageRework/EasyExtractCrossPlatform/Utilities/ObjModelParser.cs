@@ -83,21 +83,9 @@ public static class ObjModelParser
         if (vertices.Count == 0 || indices.Count == 0)
             return null;
 
-        var center = Vector3.Zero;
-        foreach (var vertex in vertices)
-            center += vertex;
-
-        center /= vertices.Count;
-
-        var maxDistance = 0f;
-        foreach (var vertex in vertices)
-        {
-            var distance = Vector3.Distance(vertex, center);
-            if (distance > maxDistance)
-                maxDistance = distance;
-        }
-
-        return new ModelPreviewData(vertices.ToArray(), indices.ToArray(), center, Math.Max(maxDistance, 0.0001f));
+        var center = ModelPreviewParser.ComputeCenter(vertices);
+        return new ModelPreviewData(vertices.ToArray(), indices.ToArray(), center,
+            ModelPreviewParser.ComputeBoundingRadius(vertices, center));
     }
 
     private static bool TryParseFloat(string token, out float value)

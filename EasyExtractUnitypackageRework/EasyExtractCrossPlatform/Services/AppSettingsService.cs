@@ -246,7 +246,6 @@ public static class AppSettingsService
                 IsEnabled = false
             },
             ExtractionLimits = UnityPackageExtractionLimits.Default,
-            FirstRun = false,
             LastExtractionTime = DateTimeOffset.Now,
             WindowPlacements = new Dictionary<string, WindowPlacementSettings>(StringComparer.OrdinalIgnoreCase)
         };

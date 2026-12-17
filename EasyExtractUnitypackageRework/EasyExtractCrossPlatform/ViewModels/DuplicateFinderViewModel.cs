@@ -250,22 +250,7 @@ public sealed class DuplicateFinderViewModel : INotifyPropertyChanged, IDisposab
 
     internal static string FormatBytes(long bytes)
     {
-        if (bytes <= 0)
-            return "0 B";
-
-        string[] units = ["B", "KB", "MB", "GB", "TB"];
-        double value = bytes;
-        var unit = 0;
-
-        while (value >= 1024d && unit < units.Length - 1)
-        {
-            value /= 1024d;
-            unit++;
-        }
-
-        return unit == 0
-            ? $"{value:0} {units[unit]}"
-            : $"{value:0.##} {units[unit]}";
+        return ByteSize.Format(bytes);
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

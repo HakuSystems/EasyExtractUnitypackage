@@ -4,7 +4,6 @@ namespace EasyExtractCrossPlatform.Services;
 
 public interface IErrorDialogService : IDisposable
 {
-    Task ShowErrorAsync(string message, string? detail = null, string? title = null);
 }
 
 public sealed class ErrorDialogService : IErrorDialogService
@@ -18,14 +17,6 @@ public sealed class ErrorDialogService : IErrorDialogService
     public ErrorDialogService()
     {
         LoggingService.ErrorLogged += OnErrorLogged;
-    }
-
-    public Task ShowErrorAsync(string message, string? detail = null, string? title = null)
-    {
-        var resolvedTitle = string.IsNullOrWhiteSpace(title) ? "EasyExtract ran into a problem" : title;
-        var resolvedMessage = string.IsNullOrWhiteSpace(message) ? "An unexpected error occurred." : message;
-        Enqueue(new PendingError(resolvedTitle, resolvedMessage, NormalizeDetail(detail)));
-        return Task.CompletedTask;
     }
 
     public void Dispose()

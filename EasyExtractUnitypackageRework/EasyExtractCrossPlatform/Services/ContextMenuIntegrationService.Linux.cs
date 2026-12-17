@@ -26,10 +26,7 @@ public static partial class ContextMenuIntegrationService
             return;
         }
 
-        var homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
-        if (string.IsNullOrWhiteSpace(homeDirectory))
-            homeDirectory = Environment.GetEnvironmentVariable("HOME");
-
+        var homeDirectory = ResolveHomeDirectory();
         if (string.IsNullOrWhiteSpace(homeDirectory))
         {
             // Sandboxed or misconfigured sessions may expose no home directory at all;
@@ -156,6 +153,16 @@ public static partial class ContextMenuIntegrationService
             UnixFileMode.GroupRead | UnixFileMode.OtherRead);
     }
 
+    // Registering and removing must agree on the home folder; removal used to skip the HOME
+    // fallback, so where only HOME was set the menu entries stayed after switching it off.
+    private static string? ResolveHomeDirectory()
+    {
+        var homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+        return string.IsNullOrWhiteSpace(homeDirectory)
+            ? Environment.GetEnvironmentVariable("HOME")
+            : homeDirectory;
+    }
+
     private static string GetXdgDataHome(string homeDirectory)
     {
         var xdgDataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
@@ -279,7 +286,7 @@ public static partial class ContextMenuIntegrationService
 
     private static void TryRemoveLinuxIntegration()
     {
-        var homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+        var homeDirectory = ResolveHomeDirectory();
         if (string.IsNullOrWhiteSpace(homeDirectory))
             return;
 

@@ -4,7 +4,6 @@ namespace EasyExtractCrossPlatform.Models;
 
 public class HistoryEntry
 {
-    private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
 
     public Guid Id { get; set; } = Guid.NewGuid();
     public string FileName { get; set; } = string.Empty;
@@ -19,12 +18,6 @@ public class HistoryEntry
     public long ExtractedBytes { get; set; }
     public double ExtractionDurationMs { get; set; }
     public string OutputDirectory { get; set; } = string.Empty;
-
-    [JsonIgnore] public bool HasExtractionSnapshot => WasExtracted && ExtractedUtc is not null;
-
-    [JsonIgnore] public double FileSizeMegabytes => FileSizeBytes <= 0 ? 0 : FileSizeBytes / 1024d / 1024d;
-
-    [JsonIgnore] public double ExtractedMegabytes => ExtractedBytes <= 0 ? 0 : ExtractedBytes / 1024d / 1024d;
 
     public static HistoryEntry Create(FileInfo info, string normalizedPath, DateTimeOffset timestampUtc)
     {
@@ -60,14 +53,6 @@ public class HistoryEntry
 
         var normalized = NormalizePathSafe(legacyPath) ?? legacyPath;
         return Create(info, normalized, migrationTimestamp);
-    }
-
-    public bool MatchesPath(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-            return false;
-
-        return PathComparer.Equals(FilePath, path);
     }
 
     public void Touch(FileInfo info, DateTimeOffset timestampUtc)

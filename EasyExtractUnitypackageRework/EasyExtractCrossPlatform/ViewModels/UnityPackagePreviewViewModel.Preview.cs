@@ -29,7 +29,6 @@ public sealed partial class UnityPackagePreviewViewModel
             OnPropertyChanged(nameof(SelectedAssetPath));
             OnPropertyChanged(nameof(SelectedAssetSizeText));
             OnPropertyChanged(nameof(SelectedAssetCategory));
-            OnPropertyChanged(nameof(SelectedAssetFolder));
             OnPropertyChanged(nameof(IsAssetDataTruncated));
             OnPropertyChanged(nameof(CanExportSelectedAsset));
             UpdateSelectedPreviewContent();
@@ -47,7 +46,6 @@ public sealed partial class UnityPackagePreviewViewModel
 
     public string? SelectedAssetCategory => SelectedAsset?.Category;
 
-    public string? SelectedAssetFolder => SelectedAsset?.Directory;
 
     public bool IsAssetDataTruncated => SelectedAsset?.IsAssetDataTruncated == true;
 
@@ -61,7 +59,6 @@ public sealed partial class UnityPackagePreviewViewModel
 
     public bool HasFallbackPreview => _fallbackPreviewImage is not null;
 
-    public bool HasAnyImagePreview => HasImagePreview || HasFallbackPreview;
 
     public string? TextPreview { get; private set; }
 
@@ -135,13 +132,11 @@ public sealed partial class UnityPackagePreviewViewModel
         OnPropertyChanged(nameof(HasImagePreview));
         OnPropertyChanged(nameof(FallbackPreviewImage));
         OnPropertyChanged(nameof(HasFallbackPreview));
-        OnPropertyChanged(nameof(HasAnyImagePreview));
         OnPropertyChanged(nameof(TextPreview));
         OnPropertyChanged(nameof(HasTextPreview));
         OnPropertyChanged(nameof(IsTextPreviewTruncated));
         OnPropertyChanged(nameof(HasAudioPreview));
         OnPropertyChanged(nameof(IsAudioPlaying));
-        OnPropertyChanged(nameof(CanSeekAudio));
         OnPropertyChanged(nameof(ModelPreview));
         OnPropertyChanged(nameof(HasModelPreview));
         OnPropertyChanged(nameof(HasAnyPreview));

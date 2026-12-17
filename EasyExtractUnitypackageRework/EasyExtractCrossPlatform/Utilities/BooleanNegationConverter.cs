@@ -2,8 +2,6 @@ namespace EasyExtractCrossPlatform.Utilities;
 
 public sealed class BooleanNegationConverter : IValueConverter
 {
-    public static readonly BooleanNegationConverter Instance = new();
-
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is bool boolean)

@@ -221,25 +221,7 @@ public sealed partial class UnityPackagePreviewViewModel : INotifyPropertyChange
 
     private static string FormatFileSize(long bytes)
     {
-        if (bytes <= 0)
-            return "0 B";
-
-        var units = new[]
-        {
-            "B", "KB", "MB", "GB", "TB", "PB"
-        };
-        var size = (double)bytes;
-        var unitIndex = 0;
-
-        while (size >= 1024 && unitIndex < units.Length - 1)
-        {
-            size /= 1024;
-            unitIndex++;
-        }
-
-        return unitIndex == 0
-            ? $"{bytes} {units[unitIndex]}"
-            : $"{size:0.##} {units[unitIndex]}";
+        return ByteSize.Format(bytes);
     }
 
     private void OnPropertyChanged(string propertyName)

@@ -12,11 +12,6 @@ public static class ModelPreviewParser
         PostProcessSteps.SortByPrimitiveType |
         PostProcessSteps.PreTransformVertices;
 
-    public static ModelPreviewData? TryParse(byte[] data, string extension)
-    {
-        return TryParse(data, null, extension);
-    }
-
     public static ModelPreviewData? TryParse(byte[]? data, string? filePath, string extension)
     {
         if (data is { Length: > 0 })
@@ -135,7 +130,7 @@ public static class ModelPreviewParser
         return extension.StartsWith('.') ? extension[1..] : extension;
     }
 
-    private static Vector3 ComputeCenter(IReadOnlyList<Vector3> vertices)
+    internal static Vector3 ComputeCenter(IReadOnlyList<Vector3> vertices)
     {
         if (vertices.Count == 0)
             return Vector3.Zero;
@@ -147,7 +142,7 @@ public static class ModelPreviewParser
         return sum / vertices.Count;
     }
 
-    private static float ComputeBoundingRadius(IReadOnlyList<Vector3> vertices, Vector3 center)
+    internal static float ComputeBoundingRadius(IReadOnlyList<Vector3> vertices, Vector3 center)
     {
         var radius = 0f;
         for (var i = 0; i < vertices.Count; i++)
