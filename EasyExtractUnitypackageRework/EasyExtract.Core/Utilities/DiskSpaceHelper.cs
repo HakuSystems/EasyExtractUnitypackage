@@ -62,17 +62,38 @@ public static class DiskSpaceHelper
 
     public static long GetFreeSpace(string? path)
     {
-        var root = TryFormatDrive(path);
-        if (string.IsNullOrWhiteSpace(root))
+        if (string.IsNullOrWhiteSpace(path))
             return long.MaxValue; // Can't check, assume enough
 
         try
         {
-            return new DriveInfo(root).AvailableFreeSpace;
+            var fullPath = Path.GetFullPath(path);
+            if (OperatingSystem.IsWindows())
+            {
+                var root = Path.GetPathRoot(fullPath);
+                return string.IsNullOrWhiteSpace(root) ? long.MaxValue : new DriveInfo(root).AvailableFreeSpace;
+            }
+
+            // Unix mounts nest (/, /home, /media/usb) and the space that counts is the one of the
+            // deepest mount holding the path. Trimming "/" used to leave an empty root, so the check
+            // never ran on Linux or macOS.
+            var mount = DriveInfo.GetDrives()
+                .Where(drive => drive.IsReady && IsUnderMount(fullPath, drive.RootDirectory.FullName))
+                .OrderByDescending(drive => drive.RootDirectory.FullName.Length)
+                .FirstOrDefault();
+            return mount?.AvailableFreeSpace ?? long.MaxValue;
         }
         catch
         {
             return long.MaxValue;
         }
+    }
+
+    private static bool IsUnderMount(string fullPath, string mountRoot)
+    {
+        var root = mountRoot.TrimEnd('/');
+        return root.Length == 0 ||
+               string.Equals(fullPath, root, StringComparison.Ordinal) ||
+               fullPath.StartsWith(root + "/", StringComparison.Ordinal);
     }
 }

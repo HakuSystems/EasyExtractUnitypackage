@@ -60,7 +60,8 @@ public static class UnityPackageFormatDetector
         if (LooksLikeTar(header))
             return UnityPackageFormat.Tar;
 
-        return header.Length < MaxHeaderBytes && header.Length > 0 // if empty or small and no match
+        // An empty file is the most incomplete download of all, not "an unsupported format".
+        return header.Length < MaxHeaderBytes
             ? UnityPackageFormat.TooSmall
             : UnityPackageFormat.Unknown;
     }

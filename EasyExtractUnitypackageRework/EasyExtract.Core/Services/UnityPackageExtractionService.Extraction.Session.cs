@@ -38,8 +38,6 @@ public sealed partial class UnityPackageExtractionService
         private readonly TarReader _tarReader;
         private readonly string _temporaryDirectoryPath;
         private int _assetsAlreadyUpToDate;
-        private int _assetsSkippedNoContent;
-        private int _assetsSkippedNoPath;
         private long _calculatedTotalSize; // To store accumulated size
         private int _extractedCount;
         private bool _extractionRequired;
@@ -113,7 +111,7 @@ public sealed partial class UnityPackageExtractionService
                 var outcome = DetermineOutcome();
                 var detail = BuildOutcomeDetail(outcome);
                 var summary =
-                    $"ExtractInternal completed | package='{_packagePath}' | outcome={outcome} | assetsExtracted={_extractedCount} | filesWritten={_extractedFiles.Count} | size={_calculatedTotalSize} | tarEntries={_tarEntriesProcessed} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedNoPath={_assetsSkippedNoPath} | skippedNoContent={_assetsSkippedNoContent} | skippedByFilter={_filteredAssetKeys.Count} | duplicated={_assetsDuplicated} | correlationId={_correlationId}";
+                    $"ExtractInternal completed | package='{_packagePath}' | outcome={outcome} | assetsExtracted={_extractedCount} | filesWritten={_extractedFiles.Count} | size={_calculatedTotalSize} | tarEntries={_tarEntriesProcessed} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedNoPath={CountAssetsWithoutPath()} | skippedNoContent={CountAssetsWithoutContent()} | skippedByFilter={_filteredAssetKeys.Count} | duplicated={_assetsDuplicated} | correlationId={_correlationId}";
 
                 if (outcome == UnityPackageExtractionOutcome.NoAssetsRecognized)
                     _logger.LogWarning(summary);
@@ -350,6 +348,19 @@ public sealed partial class UnityPackageExtractionService
             return UnityPackageExtractionOutcome.NoAssetsRecognized;
         }
 
+        // Counted from the states at the end: the counters this replaced were only raised in a
+        // branch that never ran, so the message always said 0 and 0.
+        private int CountAssetsWithoutPath()
+        {
+            return _assetStates.Values.Count(state => string.IsNullOrWhiteSpace(state.RelativePath));
+        }
+
+        private int CountAssetsWithoutContent()
+        {
+            return _assetStates.Values.Count(state =>
+                !string.IsNullOrWhiteSpace(state.RelativePath) && state.Asset is not { HasContent: true });
+        }
+
         private string? BuildOutcomeDetail(UnityPackageExtractionOutcome outcome)
         {
             switch (outcome)
@@ -369,7 +380,7 @@ public sealed partial class UnityPackageExtractionService
 
                 case UnityPackageExtractionOutcome.NoAssetsRecognized:
                     return $"{_assetStates.Count} assets were found but none of them had both a path and " +
-                           $"content (missing path: {_assetsSkippedNoPath}, missing content: {_assetsSkippedNoContent}).";
+                           $"content (missing path: {CountAssetsWithoutPath()}, missing content: {CountAssetsWithoutContent()}).";
 
                 default:
                     return null;
@@ -388,7 +399,7 @@ public sealed partial class UnityPackageExtractionService
             var outcome = DetermineOutcome();
             var detail = BuildOutcomeDetail(outcome);
             var summary =
-                $"No writable assets detected | package='{_packagePath}' | outcome={outcome} | detail='{detail}' | totalAssets={_assetStates.Count} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedByFilter={_filteredAssetKeys.Count} | skippedNoPath={_assetsSkippedNoPath} | skippedNoContent={_assetsSkippedNoContent} | tarEntries={_tarEntriesProcessed} | correlationId={_correlationId}";
+                $"No writable assets detected | package='{_packagePath}' | outcome={outcome} | detail='{detail}' | totalAssets={_assetStates.Count} | knownComponents={_knownComponentsSeen} | alreadyUpToDate={_assetsAlreadyUpToDate} | skippedByFilter={_filteredAssetKeys.Count} | skippedNoPath={CountAssetsWithoutPath()} | skippedNoContent={CountAssetsWithoutContent()} | tarEntries={_tarEntriesProcessed} | correlationId={_correlationId}";
 
             // An unexplained empty run is the failure this guard exists for, so it must not hide
             // at information level next to the routine no-ops.
@@ -426,11 +437,6 @@ public sealed partial class UnityPackageExtractionService
                     out var metaPath,
                     out var previewPath))
             {
-                if (state.RelativePath is null)
-                    _assetsSkippedNoPath++;
-                else if (state.Asset is not { HasContent: true })
-                    _assetsSkippedNoContent++;
-
                 _logger.LogInformation(
                     $"Asset skipped (no valid paths) | relativePath='{state.RelativePath}' | hasAsset={state.Asset?.HasContent} | correlationId={_correlationId}");
                 return;

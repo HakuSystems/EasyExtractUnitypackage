@@ -127,9 +127,8 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
 
         try
         {
-            using var packageStream = File.OpenRead(resolvedPackage.ResolvedPath);
-            using var gzipStream = new GZipStream(packageStream, CompressionMode.Decompress);
-            using var tarReader = new TarReader(gzipStream);
+            using var tarStream = OpenTarStream(resolvedPackage.ResolvedPath);
+            using var tarReader = new TarReader(tarStream);
 
             var assetStates = new Dictionary<string, UnityPackageAssetPreviewState>(StringComparer.OrdinalIgnoreCase);
             long embeddedAssetBytes = 0;
@@ -298,9 +297,8 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
         string? extractionRoot = null;
         long extractedBytes = 0;
 
-        using var packageStream = File.OpenRead(packagePath);
-        using var gzipStream = new GZipStream(packageStream, CompressionMode.Decompress);
-        using var tarReader = new TarReader(gzipStream);
+        using var tarStream = OpenTarStream(packagePath);
+        using var tarReader = new TarReader(tarStream);
 
         TarEntry? entry;
         try
@@ -374,18 +372,64 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
                 ex);
         }
 
-        if (candidates.Count > 0 && extractionRoot is not null && Directory.Exists(extractionRoot))
-            try
-            {
-                Directory.Delete(extractionRoot, true);
-                extractionRoot = null;
-            }
-            catch
-            {
-                // Ignore cleanup failure; remaining assets will continue to report truncated data.
-            }
-
+        // Assets left over keep reporting truncated data. The folder stays even then: the ones
+        // extracted before the error already point into it, and deleting it here broke them.
+        // The caller owns it and deletes it with TryDeleteTemporaryExtractionRoot.
         return extractionRoot;
+    }
+
+    /// <summary>
+    ///     Deletes a folder returned as <see cref="UnityPackagePreviewResult.TemporaryExtractionRoot" />.
+    ///     Anything that is not one of this service's own folders in the temp directory is left alone.
+    /// </summary>
+    public static bool TryDeleteTemporaryExtractionRoot(string? root)
+    {
+        if (string.IsNullOrWhiteSpace(root) || !IsOwnTemporaryExtractionRoot(root))
+            return false;
+
+        try
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Removes preview folders older than <paramref name="minimumAge" />. Versions up to 2.10.11
+    ///     never deleted them, so every preview with large audio or models left one behind.
+    /// </summary>
+    public static int DeleteStaleTemporaryExtractionRoots(TimeSpan minimumAge)
+    {
+        var deleted = 0;
+        try
+        {
+            foreach (var directory in Directory.EnumerateDirectories(Path.GetTempPath(),
+                         $"{TemporaryExtractionFolderPrefix}_*"))
+                if (DateTime.UtcNow - Directory.GetLastWriteTimeUtc(directory) >= minimumAge &&
+                    TryDeleteTemporaryExtractionRoot(directory))
+                    deleted++;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The temp folder could not be listed; nothing to clean up this time.
+        }
+
+        return deleted;
+    }
+
+    private static bool IsOwnTemporaryExtractionRoot(string root)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var parent = Path.GetDirectoryName(full);
+        var tempRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
+        return parent is not null &&
+               string.Equals(parent, tempRoot, StringComparison.OrdinalIgnoreCase) &&
+               Path.GetFileName(full).StartsWith($"{TemporaryExtractionFolderPrefix}_", StringComparison.Ordinal);
     }
 
     private static string CreateExtractionRoot()
@@ -399,8 +443,8 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
         var format = DetectPackageFormat(packagePath);
         return format switch
         {
-            PackageFormat.GzipTar => new PackagePathResolution(packagePath, Path.GetFileName(packagePath), null, null,
-                null),
+            PackageFormat.GzipTar or PackageFormat.Tar => new PackagePathResolution(packagePath,
+                Path.GetFileName(packagePath), null, null, null),
             PackageFormat.Zip => ResolveFromZip(packagePath, cancellationToken),
             _ => throw new InvalidDataException(
                 "Unitypackage is not a valid gzip tar archive. If this came from a .zip, unpack the .unitypackage first.")
@@ -469,7 +513,20 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
         if (bytesRead >= 2 && header[0] == 0x50 && header[1] == 0x4B)
             return PackageFormat.Zip;
 
-        return PackageFormat.Unknown;
+        stream.Position = 0;
+        return UnityPackageFormatDetector.Detect(stream) == UnityPackageFormat.Tar
+            ? PackageFormat.Tar
+            : PackageFormat.Unknown;
+    }
+
+    // Extraction reads uncompressed tar as well, so the preview has to; it only knew gzip.
+    private static Stream OpenTarStream(string packagePath)
+    {
+        var file = File.OpenRead(packagePath);
+        if (UnityPackageFormatDetector.Detect(file) == UnityPackageFormat.Tar)
+            return file;
+
+        return new GZipStream(file, CompressionMode.Decompress);
     }
 
     private static void CleanupTemporaryPackage(PackagePathResolution resolution)
@@ -636,6 +693,7 @@ public sealed class UnityPackagePreviewService : IUnityPackagePreviewService
     {
         Unknown,
         GzipTar,
+        Tar,
         Zip
     }
 

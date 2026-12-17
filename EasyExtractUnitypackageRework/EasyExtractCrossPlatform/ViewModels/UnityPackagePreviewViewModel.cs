@@ -13,6 +13,7 @@ public sealed partial class UnityPackagePreviewViewModel : INotifyPropertyChange
     private bool _isLoading;
 
     private Task? _loadTask;
+    private string? _temporaryExtractionRoot;
     private string? _packageModifiedText;
     private string _packageName = string.Empty;
     private string _packageSizeText = string.Empty;
@@ -78,6 +79,9 @@ public sealed partial class UnityPackagePreviewViewModel : INotifyPropertyChange
         _audioTimer = null;
         TextPreview = null;
         ModelPreview = null;
+
+        // After the audio session let go of its file.
+        UnityPackagePreviewService.TryDeleteTemporaryExtractionRoot(_temporaryExtractionRoot);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -111,6 +115,11 @@ public sealed partial class UnityPackagePreviewViewModel : INotifyPropertyChange
             var preview = await _previewService.LoadPreviewAsync(PackagePath, cancellationToken)
                 .ConfigureAwait(false);
             previewServiceSucceeded = true;
+
+            // Large audio and models were unpacked into this folder; it goes when the window closes.
+            _temporaryExtractionRoot = preview.TemporaryExtractionRoot;
+            if (_isDisposed)
+                UnityPackagePreviewService.TryDeleteTemporaryExtractionRoot(_temporaryExtractionRoot);
 
             LoggingService.LogInformation(
                 $"Preview service returned {preview.Assets.Count} assets (totalSize={preview.TotalAssetSizeBytes}) for '{PackagePath}'.");

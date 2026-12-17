@@ -30,6 +30,41 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
 
     private readonly IEasyExtractLogger _logger;
 
+    /// <summary>
+    ///     Versions up to 2.10.11 put every run into an extra "EasyExtract_Session_*" folder under the
+    ///     configured temp path and deleted only what was inside, so the empty folders piled up.
+    ///     Only empty ones are removed; anything with content is left alone.
+    /// </summary>
+    public static int DeleteEmptyLegacySessionFolders(string? temporaryRoot)
+    {
+        if (string.IsNullOrWhiteSpace(temporaryRoot) || !Directory.Exists(temporaryRoot))
+            return 0;
+
+        var deleted = 0;
+        try
+        {
+            foreach (var directory in Directory.EnumerateDirectories(temporaryRoot, "EasyExtract_Session_*"))
+                try
+                {
+                    if (Directory.EnumerateFileSystemEntries(directory).Any())
+                        continue;
+
+                    Directory.Delete(directory, false);
+                    deleted++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // In use or not ours to delete; the next start tries again.
+                }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return deleted;
+        }
+
+        return deleted;
+    }
+
     public UnityPackageExtractionService(IEasyExtractLogger logger)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -47,8 +82,16 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
 
         var correlationId = Guid.NewGuid().ToString("N")[..8];
         var limits = UnityPackageExtractionLimits.Normalize(options.Limits);
-        outputDirectory =
-            NormalizeAndValidateDirectoryRoot(outputDirectory, "Output directory", correlationId, _logger);
+        try
+        {
+            outputDirectory =
+                NormalizeAndValidateDirectoryRoot(outputDirectory, "Output directory", correlationId, _logger);
+        }
+        catch (ExtractionSecurityException ex)
+        {
+            // Same public exception as every other rejected path; the security type is private.
+            throw new InvalidDataException(ex.Message, ex);
+        }
 
         _logger.LogInformation(
             $"ExtractAsync: package='{packagePath}' | output='{outputDirectory}' | organize={options.OrganizeByCategories} | temp='{options.TemporaryDirectory}' | limits=[maxAssets={limits.MaxAssets}, maxAssetBytes={limits.MaxAssetBytes:N0}, maxPackageBytes={limits.MaxPackageBytes:N0}] | correlationId={correlationId}");
@@ -101,44 +144,6 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
                 $"Extraction aborted. The package file is {packageSize:N0} bytes and already exceeds the configured extraction limit of {limits.MaxPackageBytes:N0} bytes. Increase the limit in the settings to extract this package.");
         }
 
-        // HakuAPI Logic: Ensure Isolation if TemporaryDirectory is provided (or if we need one internally)
-        // If the user (or API) provides a general temp root, we append a session-ID based folder to it to avoid collisions.
-        // If options.TemporaryDirectory is null, we stick to null (Internal logic might use default temp if needed, but here we prep custom path).
-        var activeTempDir = options.TemporaryDirectory;
-        if (!string.IsNullOrWhiteSpace(activeTempDir))
-        {
-            activeTempDir = NormalizeAndValidateDirectoryRoot(activeTempDir, "Temporary directory root", correlationId,
-                _logger);
-
-            // We ensure we don't just dump into the root of provided temp, but a specific subfolder if not already unique.
-            // But usually the desktop client provides a unique folder.
-            // For API, the caller should likely handle uniqueness or we enforce it here.
-            // To be safe and compliant with "Isolation" request:
-            if (!activeTempDir.Contains(correlationId))
-                // Append correlation ID to ensure isolation if not present
-                activeTempDir = Path.Combine(activeTempDir, $"EasyExtract_Session_{correlationId}");
-
-            try
-            {
-                Directory.CreateDirectory(activeTempDir);
-                _logger.LogInformation(
-                    $"Created temporary directory | path='{activeTempDir}' | correlationId={correlationId}");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    $"Failed to create temporary directory | path='{activeTempDir}' | correlationId={correlationId}",
-                    ex);
-                throw;
-            }
-        }
-
-        // Use modified options for internal call
-        var activeOptions = options with
-        {
-            TemporaryDirectory = activeTempDir
-        };
-
         using (_logger.BeginPerformanceScope("UnityPackageExtraction", "Extraction", correlationId))
         {
             try
@@ -146,7 +151,7 @@ public sealed partial class UnityPackageExtractionService : IUnityPackageExtract
                 _logger.LogMemoryUsage($"Before extraction | correlationId={correlationId}");
 
                 var result = await ExtractInternalAsync(
-                        packagePath, outputDirectory, activeOptions, progress, cancellationToken,
+                        packagePath, outputDirectory, options, progress, cancellationToken,
                         correlationId)
                     .ConfigureAwait(false);
 

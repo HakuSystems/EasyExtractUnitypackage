@@ -287,6 +287,9 @@ public partial class MainWindow : Window
         QueueDiscordPresenceUpdate("Dashboard");
         InitializeStartupExtractionTargets();
         StartAutomaticUpdate();
+
+        var temporaryRoot = _settings.DefaultTempPath;
+        _ = Task.Run(() => UnityPackageExtractionService.DeleteEmptyLegacySessionFolders(temporaryRoot));
     }
 
     public EverythingSearchViewModel? SearchViewModel { get; }

@@ -66,7 +66,12 @@ public static class AppServiceLocator
             .RegisterSingleton<IMaliciousCodeDetectionService>(() => new MaliciousCodeDetectionService(logger))
             .RegisterSingleton<INotificationService>(() => new NotificationService())
             .RegisterSingleton<IErrorDialogService>(() => new ErrorDialogService())
-            .RegisterSingleton<IUnityPackagePreviewService>(() => new UnityPackagePreviewService(logger))
+            .RegisterSingleton<IUnityPackagePreviewService>(() =>
+            {
+                // Clears what earlier versions left behind; a day old so a second running instance keeps its own.
+                UnityPackagePreviewService.DeleteStaleTemporaryExtractionRoots(TimeSpan.FromDays(1));
+                return new UnityPackagePreviewService(logger);
+            })
             .RegisterSingleton<IVelopackUpdateService>(() => new VelopackUpdateService())
             .RegisterSingleton<IHakuSyncService>(() => new HakuSyncService())
             .RegisterSingleton<IDuplicateAssetScanner>(() => new DuplicateAssetScanner(logger))

@@ -115,6 +115,19 @@ public sealed class UnityPackagePathnameMetadataLineTests
     }
 
     [Fact]
+    public async Task LoadPreviewAsync_ReadsUncompressedTarPackages()
+    {
+        using var fixture = new PackageFixture();
+        await fixture.WriteAsync(compress: false,
+            ("one/asset", "pixels"u8.ToArray()),
+            ("one/pathname", "Assets/Texture/Hull.jpg"u8.ToArray()));
+
+        var preview = await new UnityPackagePreviewService(new RecordingLogger()).LoadPreviewAsync(fixture.PackagePath);
+
+        Assert.Single(preview.Assets);
+    }
+
+    [Fact]
     public async Task ScanPackageAsync_ReportsAZipAsSkippedWithAReason()
     {
         using var fixture = new PackageFixture();

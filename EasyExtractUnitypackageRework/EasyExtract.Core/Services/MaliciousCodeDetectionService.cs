@@ -52,7 +52,9 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
 
     private static readonly string[] AllowedDomains =
     {
-        "unity.com", "unity3d.com", "github.com", "google.com", "microsoft.com", "stackoverflow.com", "twitter.com", "x.com", "youtube.com", "discord.gg", "discord.com", "patreon.com", "ko-fi.com", "paypal.com", "imgur.com", "pastebin.com", "hastebin.com", "gist.github.com"
+        "unity.com", "unity3d.com", "github.com", "google.com", "microsoft.com", "stackoverflow.com", "twitter.com", "x.com", "youtube.com", "discord.gg", "discord.com", "patreon.com", "ko-fi.com", "paypal.com", "imgur.com"
+        // Not allowed on purpose: pastebin.com and hastebin.com, where downloaded payloads usually
+        // live. gist.github.com needs no entry, github.com covers its subdomains.
     };
 
     private static readonly SearchValues<string> FastPathKeywords = SearchValues.Create(
@@ -85,10 +87,13 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         if (!File.Exists(packagePath))
             throw new FileNotFoundException("Unitypackage file not found.", packagePath);
 
+        var fingerprint = FileFingerprint.Of(packagePath);
         if (_scanCache.TryGetValue(packagePath, out var cached))
         {
-            // Simple cache validity check (5 minutes)
-            if (DateTimeOffset.UtcNow - cached.Timestamp < TimeSpan.FromMinutes(5))
+            // Five minutes, and only for the same file: a package replaced under the same name
+            // (a new download) used to get the old verdict.
+            if (DateTimeOffset.UtcNow - cached.Timestamp < TimeSpan.FromMinutes(5) &&
+                cached.Fingerprint == fingerprint)
             {
                 _logger.LogInformation($"Returned cached scan result for '{packagePath}'.");
                 return cached.Result;
@@ -123,7 +128,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
             var result = await ScanPackageStreamAsync(packagePath, cancellationToken)
                 .ConfigureAwait(false);
 
-            _scanCache[packagePath] = new CachedScanResult(result, DateTimeOffset.UtcNow);
+            _scanCache[packagePath] = new CachedScanResult(result, DateTimeOffset.UtcNow, FileFingerprint.Of(packagePath));
             return result;
         }
         catch (OperationCanceledException)
@@ -172,7 +177,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
             var assetStates = new Dictionary<string, AssetSecurityState>(StringComparer.OrdinalIgnoreCase);
 
             TarEntry? entry;
-            while ((entry = await tarReader.GetNextEntryAsync(false, cancellationToken)) is not null)
+            while ((entry = await tarReader.GetNextEntryAsync(false, cancellationToken).ConfigureAwait(false)) is not null)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 stats.TarEntriesRead++;
@@ -197,7 +202,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
                 if (componentName == "pathname")
                 {
                     stats.PathComponentsSeen++;
-                    var path = await ReadPathAsync(entry, cancellationToken);
+                    var path = await ReadPathAsync(entry, cancellationToken).ConfigureAwait(false);
                     state.RelativePath = NormalizeAssetPath(TarEntryNames.FirstPathnameLine(path));
 
                     // If we have pending data, process it now that we have the path
@@ -210,7 +215,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
                 else if (componentName == "asset")
                 {
                     stats.AssetComponentsSeen++;
-                    var data = await ReadAssetDataAsync(entry, cancellationToken, stats);
+                    var data = await ReadAssetDataAsync(entry, cancellationToken, stats).ConfigureAwait(false);
 
                     if (data is null)
                         continue;
@@ -318,7 +323,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         try
         {
             int read;
-            while ((read = await entry.DataStream.ReadAsync(buffer, 0, buffer.Length, cancellationToken)) > 0)
+            while ((read = await entry.DataStream.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
             {
                 if (memoryStream.Length + read > MaxScannableBytes)
                 {
@@ -344,7 +349,7 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
 
         // ⚡ Bolt: Use StreamReader to avoid allocating entire byte[] in MemoryStream just to decode UTF8.
         using var reader = new StreamReader(entry.DataStream, Encoding.UTF8, true, 1024, true);
-        return await reader.ReadToEndAsync(cancellationToken);
+        return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static void ProcessAssetData(
@@ -590,7 +595,19 @@ public sealed class MaliciousCodeDetectionService : IMaliciousCodeDetectionServi
         }
     }
 
-    private sealed record CachedScanResult(MaliciousCodeScanResult Result, DateTimeOffset Timestamp);
+    private sealed record CachedScanResult(
+        MaliciousCodeScanResult Result,
+        DateTimeOffset Timestamp,
+        FileFingerprint Fingerprint);
+
+    private readonly record struct FileFingerprint(long Length, DateTime LastWriteUtc)
+    {
+        public static FileFingerprint Of(string path)
+        {
+            var info = new FileInfo(path);
+            return new FileFingerprint(info.Exists ? info.Length : -1, info.LastWriteTimeUtc);
+        }
+    }
 
     private sealed class AssetSecurityState
     {
