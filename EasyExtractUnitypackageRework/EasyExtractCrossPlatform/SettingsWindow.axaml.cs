@@ -300,29 +300,13 @@ public partial class SettingsWindow : Window
         try
         {
             Directory.CreateDirectory(target);
-            var startInfo = CreateOpenFolderStartInfo(target);
-            Process.Start(startInfo);
+            FolderLauncher.Open(target);
             ShowStatus($"Opened folder: {target}");
         }
         catch (Exception ex)
         {
             ShowStatus($"Failed to open folder: {ex.Message}", true);
         }
-    }
-
-    // The path goes in as one list argument: unquoted it split at spaces on macOS and Linux, and
-    // quoted by hand a drive root like D:\ ended in an escaped quote on Windows.
-    private static ProcessStartInfo CreateOpenFolderStartInfo(string target)
-    {
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = OperatingSystem.IsWindows() ? "explorer.exe"
-                : OperatingSystem.IsMacOS() ? "open"
-                : "xdg-open",
-            UseShellExecute = false
-        };
-        startInfo.ArgumentList.Add(target);
-        return startInfo;
     }
 
     private async Task<IStorageFolder?> PickSingleFolderAsync()

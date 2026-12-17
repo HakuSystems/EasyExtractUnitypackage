@@ -209,7 +209,6 @@ public partial class MainWindow : Window
             _extractionCts = null;
             UpdateExtractionButtonsState();
             RestorePresenceAfterOverlay();
-            RestorePresenceAfterOverlay();
         }
     }
 

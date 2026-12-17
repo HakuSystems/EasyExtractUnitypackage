@@ -164,28 +164,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private static IEnumerable<string> EnumerateTextDataEntries(object? textData)
+    // TryGetText returns a string, so the list and object branches this had could never run.
+    private static IEnumerable<string> EnumerateTextDataEntries(string? textData)
     {
-        switch (textData)
-        {
-            case null:
-                yield break;
-            case string text:
-                foreach (var entry in SplitUriListEntries(text))
-                    yield return entry;
-                break;
-            case IEnumerable<string> entries:
-                foreach (var entry in entries)
-                foreach (var value in SplitUriListEntries(entry))
-                    yield return value;
-                break;
-            default:
-                var asString = textData.ToString();
-                if (!string.IsNullOrWhiteSpace(asString))
-                    foreach (var entry in SplitUriListEntries(asString))
-                        yield return entry;
-                break;
-        }
+        return textData is null ? [] : SplitUriListEntries(textData);
     }
 
     private static IEnumerable<string> SplitUriListEntries(string input)

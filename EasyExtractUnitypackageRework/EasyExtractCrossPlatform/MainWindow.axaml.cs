@@ -11,7 +11,6 @@ public partial class MainWindow : Window
     private readonly Button? _cancelExtractionButton;
     private readonly Button? _checkUpdatesButton;
     private readonly Button? _clearQueueButton;
-    private readonly SemaphoreSlim _dashboardOpenGate = new(1, 1);
     private readonly Border? _dropZoneBorder;
     private readonly Grid? _dropZoneHostGrid;
     private readonly TextBlock? _dropZonePrimaryTextBlock;
@@ -154,7 +153,6 @@ public partial class MainWindow : Window
         LinuxUiHelper.ApplyWindowTweaks(this);
         Classes.CollectionChanged += OnClassesChanged;
         _responsiveLayoutSubscription = ResponsiveWindowHelper.Enable(this);
-        ApplyResponsiveLayouts();
 
         var localization = LocalizationManager.Instance;
         _uwuDropPrimaryText = localization.GetString("MainWindow_DragAmpDropFilesHereUwU");

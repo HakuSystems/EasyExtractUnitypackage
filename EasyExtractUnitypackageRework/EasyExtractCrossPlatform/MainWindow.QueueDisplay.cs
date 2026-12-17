@@ -44,7 +44,6 @@ public partial class MainWindow : Window
                 ? Path.GetFileName(FilePath)
                 : source.FileName;
             FileSizeBytes = ParseFileSize(source.FileSize);
-            LastUpdated = ParseLastUpdated(source.FileDate);
             UpdateFrom(source);
         }
 
@@ -56,7 +55,6 @@ public partial class MainWindow : Window
 
         public long FileSizeBytes { get; }
 
-        public DateTimeOffset? LastUpdated { get; }
 
         public string SizeText => FormatFileSize(FileSizeBytes);
 
@@ -161,27 +159,6 @@ public partial class MainWindow : Window
             return 0;
         }
 
-        private static DateTimeOffset? ParseLastUpdated(string? input)
-        {
-            if (string.IsNullOrWhiteSpace(input))
-                return null;
-
-            if (DateTimeOffset.TryParse(
-                    input,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                    out var result))
-                return result;
-
-            if (DateTimeOffset.TryParse(
-                    input,
-                    CultureInfo.CurrentCulture,
-                    DateTimeStyles.AssumeUniversal,
-                    out var fallback))
-                return fallback;
-
-            return null;
-        }
 
         private static string FormatFileSize(long bytes)
         {

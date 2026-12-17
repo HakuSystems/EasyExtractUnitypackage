@@ -151,31 +151,7 @@ public static partial class LoggingService
 
             WriteEntry("INFO", $"Opening log folder at '{directory}'.", null);
 
-            ProcessStartInfo startInfo;
-
-            if (OperatingSystem.IsWindows())
-                startInfo = new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    UseShellExecute = false
-                };
-            else if (OperatingSystem.IsMacOS())
-                startInfo = new ProcessStartInfo
-                {
-                    FileName = "open",
-                    UseShellExecute = false
-                };
-            else
-                startInfo = new ProcessStartInfo
-                {
-                    FileName = "xdg-open",
-                    UseShellExecute = false
-                };
-
-            // One argument per path: unquoted, a path with spaces fell apart, and a hand-quoted
-            // drive root like D:\ ended in an escaped quote.
-            startInfo.ArgumentList.Add(directory);
-            Process.Start(startInfo);
+            FolderLauncher.Open(directory);
             WriteEntry("INFO", "Log folder open command executed.", null);
             return true;
         }

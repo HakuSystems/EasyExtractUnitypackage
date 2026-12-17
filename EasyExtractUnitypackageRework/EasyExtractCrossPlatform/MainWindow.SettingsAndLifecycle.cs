@@ -167,7 +167,6 @@ public partial class MainWindow : Window
         _searchShortcutSubscription?.Dispose();
         _extractionElapsedTimer.Stop();
         _extractionElapsedTimer.Tick -= OnExtractionElapsedTick;
-        _dashboardOpenGate.Dispose();
         try
         {
             AppSettingsService.Save(_settings);
@@ -252,17 +251,12 @@ public partial class MainWindow : Window
         RefreshDropZoneBaseTextIfIdle();
     }
 
-    private async void DashboardButton_OnClick(object? sender, RoutedEventArgs e)
+    // The debounce is the guard against double clicks. The semaphore this had could never be
+    // contended: nothing awaited between taking and releasing it on the UI thread.
+    private void DashboardButton_OnClick(object? sender, RoutedEventArgs e)
     {
-        var gateAcquired = false;
-
         try
         {
-            if (!await _dashboardOpenGate.WaitAsync(0))
-                return;
-
-            gateAcquired = true;
-
             var now = DateTimeOffset.UtcNow;
             if (now - _lastDashboardOpenUtc < DashboardOpenDebounceWindow)
                 return;
@@ -275,30 +269,14 @@ public partial class MainWindow : Window
             _lastDashboardOpenUtc = now;
             UiSoundService.Instance.Play(UiSoundEffect.Subtle);
         }
-        catch (ObjectDisposedException)
-        {
-            // Ignore disposal races when the window is closing.
-        }
         catch (Exception ex)
         {
-            LoggingService.LogWarning($"Failed to open dashboard.", ex);
+            LoggingService.LogWarning("Failed to open dashboard.", ex);
             ShowDropStatusMessage(
                 "Unable to open dashboard",
                 ex.Message,
                 TimeSpan.FromSeconds(4),
                 UiSoundEffect.Negative);
-        }
-        finally
-        {
-            if (gateAcquired)
-                try
-                {
-                    _dashboardOpenGate.Release();
-                }
-                catch (ObjectDisposedException)
-                {
-                    // Ignore disposal races when the window is closing.
-                }
         }
     }
 }

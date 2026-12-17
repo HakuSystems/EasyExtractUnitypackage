@@ -20,11 +20,7 @@ public partial class MainWindow : Window
             var path = ResolveOutputBaseDirectory();
             if (!Directory.Exists(path)) Directory.CreateDirectory(path);
 
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = path,
-                UseShellExecute = true
-            });
+            FolderLauncher.Open(path);
         }
         catch (Exception ex)
         {
