@@ -81,7 +81,7 @@ public sealed partial class DiscordRpcService : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to update Discord Rich Presence: {ex}");
+            LoggingService.LogWarning($"Failed to update Discord Rich Presence.", ex);
             Log($"UpdatePresenceAsync exception: {ex}");
             LoggingService.LogError("Failed to update Discord Rich Presence.", ex,
                 false);

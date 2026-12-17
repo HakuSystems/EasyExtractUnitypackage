@@ -11,7 +11,7 @@ public partial class MainWindow : Window
         var alreadyQueuedCount = 0;
         var newlyAddedPackages = new List<(UnityPackageFile Package, string NormalizedPath)>();
 
-        var existingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var existingPaths = new HashSet<string>(GetDroppedPathComparer());
         foreach (var package in _settings.UnitypackageFiles)
         {
             if (string.IsNullOrWhiteSpace(package.FilePath))
@@ -23,7 +23,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to normalize queued package path '{package.FilePath}': {ex}");
+                LoggingService.LogWarning($"Failed to normalize queued package path '{package.FilePath}'.", ex);
             }
         }
 
@@ -38,7 +38,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to normalize dropped path '{path}': {ex}");
+                LoggingService.LogWarning($"Failed to normalize dropped path '{path}'.", ex);
                 continue;
             }
 

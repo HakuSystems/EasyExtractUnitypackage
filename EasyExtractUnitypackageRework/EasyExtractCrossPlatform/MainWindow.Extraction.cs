@@ -125,7 +125,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to open preview window: {ex}");
+            LoggingService.LogWarning($"Failed to open preview window.", ex);
             ShowDropStatusMessage(
                 "Preview failed",
                 "Unable to open the package preview window.",

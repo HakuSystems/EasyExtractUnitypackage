@@ -4,7 +4,7 @@ public partial class MainWindow : Window
 {
     private Dictionary<string, HistoryEntry> BuildHistoryLookup()
     {
-        var lookup = new Dictionary<string, HistoryEntry>(StringComparer.OrdinalIgnoreCase);
+        var lookup = new Dictionary<string, HistoryEntry>(GetDroppedPathComparer());
         foreach (var entry in _settings.History)
         {
             if (entry is null || string.IsNullOrWhiteSpace(entry.FilePath))
@@ -86,7 +86,7 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to measure extracted file '{extractedFile}': {ex}");
+                    LoggingService.LogWarning($"Failed to measure extracted file '{extractedFile}'.", ex);
                 }
             }
 

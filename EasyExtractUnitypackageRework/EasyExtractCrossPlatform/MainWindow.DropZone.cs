@@ -34,10 +34,10 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to queue dropped unitypackage files: {ex}");
+                LoggingService.LogWarning($"Failed to queue dropped unitypackage files.", ex);
                 ShowDropStatusMessage(
                     "Failed to queue dropped files",
-                    "See debug output for details.",
+                    "Details are in the log.",
                     TimeSpan.FromSeconds(3),
                     UiSoundEffect.Negative);
                 e.DragEffects = DragDropEffects.None;

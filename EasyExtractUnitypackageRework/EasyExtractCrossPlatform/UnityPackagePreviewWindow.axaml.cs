@@ -46,7 +46,7 @@ public partial class UnityPackagePreviewWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to load package preview: {ex}");
+            LoggingService.LogWarning($"Failed to load package preview.", ex);
         }
     }
 
@@ -109,64 +109,70 @@ public partial class UnityPackagePreviewWindow : Window
 
     private async void ExportAssetButton_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not UnityPackagePreviewViewModel vm)
+        if (DataContext is not UnityPackagePreviewViewModel vm || vm.SelectedAsset is not { } asset)
             return;
 
-        var asset = vm.SelectedAsset;
-        if (asset is null)
-            return;
-
+        // Every outcome is shown in the status line; the export used to fail without a word.
         if (asset.IsAssetDataTruncated)
         {
-            Debug.WriteLine("Asset data is truncated – export aborted.");
+            vm.StatusMessage = "This asset is too large for the preview. Extract the package to get it.";
             return;
         }
 
-        var ext = Path.GetExtension(asset.FileName);
-        var suggestedName = asset.FileName ?? "asset";
-
-        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var hasData = asset.AssetData is { Length: > 0 };
+        var hasFile = !string.IsNullOrWhiteSpace(asset.AssetFilePath) && File.Exists(asset.AssetFilePath);
+        if (!hasData && !hasFile)
         {
-            Title = "Export Asset",
-            SuggestedFileName = suggestedName,
-            DefaultExtension = ext.TrimStart('.'),
-            FileTypeChoices =
-            [
-                new FilePickerFileType("Asset file")
-                {
-                    Patterns = [$"*{ext}"]
-                },
-                new FilePickerFileType("All files")
-                {
-                    Patterns = ["*"]
-                }
-            ]
-        });
-
-        if (file is null)
+            vm.StatusMessage = "There is nothing to export for this asset.";
             return;
+        }
 
         try
         {
-            // Prefer raw byte data if available
-            if (asset.AssetData is { Length: > 0 })
+            var ext = Path.GetExtension(asset.FileName);
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                await using var stream = await file.OpenWriteAsync();
-                await stream.WriteAsync(asset.AssetData, CancellationToken.None);
-            }
-            else if (!string.IsNullOrWhiteSpace(asset.AssetFilePath) && File.Exists(asset.AssetFilePath))
+                Title = "Export Asset",
+                SuggestedFileName = asset.FileName,
+                DefaultExtension = ext.TrimStart('.'),
+                FileTypeChoices =
+                [
+                    new FilePickerFileType("Asset file")
+                    {
+                        Patterns = [$"*{ext}"]
+                    },
+                    new FilePickerFileType("All files")
+                    {
+                        Patterns = ["*"]
+                    }
+                ]
+            });
+
+            if (file is null)
+                return;
+
+            await using (var target = await file.OpenWriteAsync())
             {
-                var destPath = file.Path.LocalPath;
-                File.Copy(asset.AssetFilePath, destPath, true);
+                if (hasData)
+                {
+                    await target.WriteAsync(asset.AssetData, CancellationToken.None);
+                }
+                else
+                {
+                    // Streamed instead of File.Copy on the UI thread, and it works for targets
+                    // that have no local path.
+                    await using var source = new FileStream(asset.AssetFilePath!, FileMode.Open, FileAccess.Read,
+                        FileShare.Read, 81920, FileOptions.Asynchronous);
+                    await source.CopyToAsync(target);
+                }
             }
-            else
-            {
-                Debug.WriteLine("ExportAsset: no data available for this asset.");
-            }
+
+            vm.StatusMessage = $"Exported {file.Name}.";
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"ExportAsset failed: {ex}");
+            LoggingService.LogWarning("Exporting a previewed asset failed.", ex);
+            vm.StatusMessage = $"Export failed: {ex.Message}";
         }
     }
 }

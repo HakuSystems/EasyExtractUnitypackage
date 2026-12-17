@@ -7,7 +7,7 @@ public sealed partial class DiscordRpcService
 {
     private void OnClientReady(object? sender, ReadyMessage message)
     {
-        Debug.WriteLine($"[DiscordRPC] Ready as {message.User?.Username ?? "unknown user"}");
+        LoggingService.LogInformation("Discord Rich Presence connected.");
         Log($"OnReady: user='{message.User?.Username ?? "unknown"}'");
 
         var settings = _lastSettingsSnapshot;
@@ -24,7 +24,7 @@ public sealed partial class DiscordRpcService
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[DiscordRPC] Failed to apply pending presence on ready: {ex}");
+                LoggingService.LogWarning($"[DiscordRPC] Failed to apply pending presence on ready.", ex);
             }
             finally
             {
@@ -35,19 +35,19 @@ public sealed partial class DiscordRpcService
 
     private void OnClientClosed(object? sender, CloseMessage message)
     {
-        Debug.WriteLine($"[DiscordRPC] Connection closed: {message.Reason} ({message.Code})");
+        LoggingService.LogInformation($"Discord Rich Presence connection closed: {message.Reason} ({message.Code}).");
         Log($"OnClose: reason='{message.Reason}', code={message.Code}");
     }
 
     private void OnClientError(object? sender, ErrorMessage message)
     {
-        Debug.WriteLine($"[DiscordRPC] Error {message.Code}: {message.Message}");
+        LoggingService.LogWarning($"Discord Rich Presence error {message.Code}: {message.Message}");
         Log($"OnError: code={message.Code}, message='{message.Message}'");
     }
 
     private void OnClientConnectionFailed(object? sender, ConnectionFailedMessage message)
     {
-        Debug.WriteLine($"[DiscordRPC] Connection failed: {message.Type} on pipe {message.FailedPipe}");
+        LoggingService.LogInformation($"Discord Rich Presence could not connect ({message.Type}, pipe {message.FailedPipe}).");
         Log($"OnConnectionFailed: type={message.Type}, pipe={message.FailedPipe}");
     }
 

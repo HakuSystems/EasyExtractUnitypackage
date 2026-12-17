@@ -54,6 +54,7 @@ public partial class MainWindow : Window
             {
                 if (ReferenceEquals(_duplicateFinderWindow, window))
                     _duplicateFinderWindow = null;
+                RestorePresenceAfterOverlay();
             };
 
             _duplicateFinderWindow = window;
@@ -89,6 +90,7 @@ public partial class MainWindow : Window
             {
                 if (ReferenceEquals(_historyWindow, window))
                     _historyWindow = null;
+                RestorePresenceAfterOverlay();
             };
 
             _historyWindow = window;
@@ -98,7 +100,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to open history window: {ex}");
+            LoggingService.LogWarning($"Failed to open history window.", ex);
             ShowDropStatusMessage(
                 "Unable to open history",
                 ex.Message,
@@ -141,7 +143,11 @@ public partial class MainWindow : Window
         }
 
         var window = new ProInterestWindow(GetCurrentVersionForComparison());
-        window.Closed += (_, _) => _proInterestWindow = null;
+        window.Closed += (_, _) =>
+        {
+            _proInterestWindow = null;
+            RestorePresenceAfterOverlay();
+        };
 
         _proInterestWindow = window;
         window.Show(this);

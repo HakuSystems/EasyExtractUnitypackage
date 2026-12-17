@@ -310,30 +310,19 @@ public partial class SettingsWindow : Window
         }
     }
 
+    // The path goes in as one list argument: unquoted it split at spaces on macOS and Linux, and
+    // quoted by hand a drive root like D:\ ended in an escaped quote on Windows.
     private static ProcessStartInfo CreateOpenFolderStartInfo(string target)
     {
-        if (OperatingSystem.IsWindows())
-            return new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{target}\"",
-                UseShellExecute = true
-            };
-
-        if (OperatingSystem.IsMacOS())
-            return new ProcessStartInfo
-            {
-                FileName = "open",
-                Arguments = target,
-                UseShellExecute = false
-            };
-
-        return new ProcessStartInfo
+        var startInfo = new ProcessStartInfo
         {
-            FileName = "xdg-open",
-            Arguments = target,
+            FileName = OperatingSystem.IsWindows() ? "explorer.exe"
+                : OperatingSystem.IsMacOS() ? "open"
+                : "xdg-open",
             UseShellExecute = false
         };
+        startInfo.ArgumentList.Add(target);
+        return startInfo;
     }
 
     private async Task<IStorageFolder?> PickSingleFolderAsync()

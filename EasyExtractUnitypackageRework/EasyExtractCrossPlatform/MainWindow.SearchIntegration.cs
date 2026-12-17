@@ -116,7 +116,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to queue package from search: {ex}");
+            LoggingService.LogWarning($"Failed to queue package from search.", ex);
             ShowDropStatusMessage(
                 "Failed to queue package",
                 ex.Message,

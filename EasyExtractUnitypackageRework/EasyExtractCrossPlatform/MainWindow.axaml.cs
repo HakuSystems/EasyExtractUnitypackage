@@ -54,7 +54,7 @@ public partial class MainWindow : Window
     private readonly Button? _processQueueButton;
     private readonly Control? _queueEmptyState;
     private readonly ObservableCollection<QueueItemDisplay> _queueItems = new();
-    private readonly Dictionary<string, QueueItemDisplay> _queueItemsByPath = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, QueueItemDisplay> _queueItemsByPath = new(GetDroppedPathComparer());
     private readonly ItemsControl? _queueItemsControl;
     private readonly ScrollViewer? _queueItemsScrollViewer;
     private readonly TextBlock? _queueSummaryTextBlock;

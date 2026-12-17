@@ -64,7 +64,7 @@ public partial class MainWindow : Window
         Exception exception,
         UnityPackageFile? queueEntry)
     {
-        Debug.WriteLine($"Extraction failed for '{packagePath}': {exception}");
+        LoggingService.LogWarning($"Extraction failed for '{packagePath}'.", exception);
 
         if (queueEntry is not null)
         {
@@ -120,7 +120,7 @@ public partial class MainWindow : Window
             _settings.ExtractedUnitypackages = new List<ExtractedPackageModel>();
 
         if (completed && _settings.ExtractedUnitypackages.All(existing =>
-                !string.Equals(existing.FilePath, packagePath, StringComparison.OrdinalIgnoreCase)))
+                !GetDroppedPathComparer().Equals(existing.FilePath, packagePath)))
             _settings.ExtractedUnitypackages.Add(new ExtractedPackageModel
             {
                 FileName = Path.GetFileName(packagePath),
@@ -138,8 +138,8 @@ public partial class MainWindow : Window
                     continue;
 
                 var entryPath = TryNormalizeFilePath(entry.FilePath);
-                if (string.Equals(entryPath, normalizedPackagePath, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(entry.FilePath, packagePath, StringComparison.OrdinalIgnoreCase))
+                if (GetDroppedPathComparer().Equals(entryPath, normalizedPackagePath) ||
+                    GetDroppedPathComparer().Equals(entry.FilePath, packagePath))
                     _settings.UnitypackageFiles.RemoveAt(index);
             }
 

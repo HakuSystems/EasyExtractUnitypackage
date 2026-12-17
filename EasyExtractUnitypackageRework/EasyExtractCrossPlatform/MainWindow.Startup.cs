@@ -45,7 +45,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to queue startup packages: {ex}");
+            LoggingService.LogWarning($"Failed to queue startup packages.", ex);
             return;
         }
 
@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Startup extraction failed: {ex}");
+            LoggingService.LogWarning($"Startup extraction failed.", ex);
         }
     }
 

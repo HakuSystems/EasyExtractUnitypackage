@@ -33,7 +33,7 @@ public sealed partial class UnityPackagePreviewViewModel
     public string? StatusMessage
     {
         get => _statusMessage;
-        private set
+        internal set
         {
             if (string.Equals(_statusMessage, value, StringComparison.Ordinal))
                 return;

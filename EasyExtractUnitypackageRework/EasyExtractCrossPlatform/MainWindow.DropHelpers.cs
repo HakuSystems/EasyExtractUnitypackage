@@ -34,7 +34,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to normalize dropped path '{resolvedPath}': {ex}");
+                LoggingService.LogWarning($"Failed to normalize dropped path '{resolvedPath}'.", ex);
             }
         }
 
@@ -64,7 +64,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to enumerate dropped storage items: {ex}");
+            LoggingService.LogWarning($"Failed to enumerate dropped storage items.", ex);
         }
 
         if (storageItems is not null)
@@ -84,7 +84,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to enumerate dropped text data: {ex}");
+            LoggingService.LogWarning($"Failed to enumerate dropped text data.", ex);
         }
 
         foreach (var entry in EnumerateTextDataEntries(textData))
@@ -101,7 +101,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to resolve local path for dropped item: {ex}");
+            LoggingService.LogWarning($"Failed to resolve local path for dropped item.", ex);
         }
 
         if (!string.IsNullOrWhiteSpace(localPath))
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to resolve URI for dropped item: {ex}");
+            LoggingService.LogWarning($"Failed to resolve URI for dropped item.", ex);
         }
 
         if (itemUri is { IsAbsoluteUri: true })
@@ -159,7 +159,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to resolve dropped path '{candidate}': {ex}");
+            LoggingService.LogWarning($"Failed to resolve dropped path '{candidate}'.", ex);
             return false;
         }
     }
@@ -210,6 +210,8 @@ public partial class MainWindow : Window
         }
     }
 
+    // The one path rule for drops, the queue, history and statistics. The queue and history used
+    // to ignore case everywhere, so on Linux A.unitypackage and a.unitypackage counted as one.
     internal static StringComparer GetDroppedPathComparer()
     {
         return OperatingSystem.IsWindows()

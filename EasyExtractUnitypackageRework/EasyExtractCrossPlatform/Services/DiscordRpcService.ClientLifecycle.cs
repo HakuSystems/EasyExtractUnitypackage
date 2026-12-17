@@ -27,7 +27,7 @@ public sealed partial class DiscordRpcService
             var initialized = _client.Initialize();
             if (!initialized)
             {
-                Debug.WriteLine("[DiscordRPC] Initialize() returned false. Is Discord running?");
+                LoggingService.LogInformation("Discord Rich Presence did not start. Is Discord running?");
                 Log("Initialize returned false. Discord might not be running or RPC is disabled.");
                 DetachClientHandlers(_client);
                 _client.Dispose();
@@ -42,7 +42,7 @@ public sealed partial class DiscordRpcService
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to initialise Discord Rich Presence: {ex}");
+            LoggingService.LogWarning($"Failed to initialise Discord Rich Presence.", ex);
             if (_client is not null)
             {
                 DetachClientHandlers(_client);
@@ -72,7 +72,7 @@ public sealed partial class DiscordRpcService
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to clear Discord Rich Presence: {ex}");
+                    LoggingService.LogWarning($"Failed to clear Discord Rich Presence.", ex);
                     Log($"ClearPresence failed: {ex}");
                 }
 

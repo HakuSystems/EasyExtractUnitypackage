@@ -27,7 +27,7 @@ public class App : Application
                 .ContinueWith(task =>
                 {
                     if (task.Exception is not null)
-                        Debug.WriteLine($"Failed to initialize Everything SDK: {task.Exception}");
+                        LoggingService.LogWarning($"Failed to initialize Everything SDK.", task.Exception);
                 }, TaskScheduler.Default);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

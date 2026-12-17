@@ -266,7 +266,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Failed to open dashboard: {ex}");
+            LoggingService.LogWarning($"Failed to open dashboard.", ex);
             ShowDropStatusMessage(
                 "Unable to open dashboard",
                 ex.Message,

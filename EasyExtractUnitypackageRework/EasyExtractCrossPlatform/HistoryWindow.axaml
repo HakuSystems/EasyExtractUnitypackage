@@ -47,6 +47,11 @@
         <Style Selector="Window.compact Border.timeline-card">
             <Setter Property="Margin" Value="12,0,12,12" />
         </Style>
+        <!-- Columns lives in styles, not on the element: a local value beats every style, so the
+             compact rule below never applied and the summary stayed at two columns. -->
+        <Style Selector="UniformGrid.summary-grid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
         <Style Selector="Window.compact UniformGrid.summary-grid">
             <Setter Property="Columns" Value="1" />
         </Style>
@@ -84,7 +89,7 @@
                         <ItemsControl ItemsSource="{Binding SummaryCards}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" />
+                                    <UniformGrid Classes="summary-grid" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>

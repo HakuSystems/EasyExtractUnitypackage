@@ -131,7 +131,7 @@ public partial class MainWindow : Window
     {
         var statusText = _extractionOverviewStartTime.HasValue
             ? $"Started at {_extractionOverviewStartTime.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)}"
-            : "In progress�";
+            : "In progress...";
 
         UpdateExtractionOverviewStatus(statusText);
     }

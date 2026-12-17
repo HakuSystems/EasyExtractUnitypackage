@@ -130,7 +130,7 @@ public sealed partial class DiscordRpcService
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[DiscordRPC] Failed to set presence: {ex}");
+            LoggingService.LogWarning($"[DiscordRPC] Failed to set presence.", ex);
             Log($"Failed to set presence: {ex}");
         }
     }

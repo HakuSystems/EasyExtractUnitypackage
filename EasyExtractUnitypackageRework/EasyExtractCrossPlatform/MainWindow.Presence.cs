@@ -48,9 +48,10 @@ public partial class MainWindow : Window
         _ = DiscordRpcService.Instance.UpdatePresenceAsync(targetSettings, context);
     }
 
+    // The only overlay is the security prompt; the control type name used to show up as "Border".
     private static string ResolveOverlayPresenceState(Control view)
     {
-        return view.GetType().Name;
+        return view.Tag as string ?? "Security check";
     }
 
     private int GetActiveQueueCount()
